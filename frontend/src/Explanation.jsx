@@ -65,7 +65,12 @@ function Explanation({ question, image, onImageClick }) {
   const rootRef = useRef(null);
   const tabsRef = useRef(null);
   const explanation = useMemo(
-    () => prepareExplanation(question.explanation, question.takeaway),
+    () =>
+      prepareExplanation(
+        question.explanation,
+        question.takeaway,
+        question.credits
+      ),
     [question]
   );
 

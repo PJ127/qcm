@@ -10,7 +10,7 @@ export function imagesOf({ image, explanationImage, explanation }) {
   return [...new Set([image, explanationImage, ...inText.map((m) => m[1])])];
 }
 
-// `content/images.json` says where each image comes from. `cleared` is true once
+// `content/images.json` describes each image and says where it comes from. `cleared` is true once
 // we know that we may reproduce it; until then, `todo` says what is left to do.
 export function readImages(directory) {
   return JSON.parse(
@@ -40,8 +40,8 @@ export function readQuestions(directory) {
         if (!images[image]) {
           throw new Error(`${id}: ${image} is missing from images.json`);
         }
-        const { source, url, license } = images[image];
-        credits[image] = { source, url, license };
+        const { alt, source, url, license } = images[image];
+        credits[image] = { alt, source, url, license };
       }
       return {
         id,

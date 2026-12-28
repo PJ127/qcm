@@ -27,7 +27,7 @@ function numberLinks(body) {
 }
 
 // Puts the images of each paragraph below it, so that they no longer cut a sentence.
-function moveImagesBelow(body) {
+function moveImagesBelow(body, credits) {
   for (const block of [...body.children]) {
     const images = [...block.querySelectorAll("img")];
     if (images.length === 0) continue;
@@ -38,7 +38,7 @@ function moveImagesBelow(body) {
       image.removeAttribute("height");
       image.setAttribute("role", "button");
       image.tabIndex = 0;
-      if (!image.alt) image.alt = "Agrandir l'illustration";
+      image.alt = credits[image.getAttribute("src")]?.alt ?? "";
       figures.append(image);
     }
     block.after(figures);
@@ -48,14 +48,14 @@ function moveImagesBelow(body) {
 // Cuts an explanation into what the page shows: an introduction, sections to
 // unfold, the closing "Pour aller plus loin" and the sources. The quote that
 // repeats the takeaway is left out.
-export function prepareExplanation(html, takeaway = "") {
+export function prepareExplanation(html, takeaway = "", credits = {}) {
   const body = DOMPurify.sanitize(html, { RETURN_DOM: true });
   const sources = numberLinks(body);
 
   for (const quote of body.querySelectorAll("blockquote")) {
     if (plainText(quote.innerHTML) === plainText(takeaway)) quote.remove();
   }
-  moveImagesBelow(body);
+  moveImagesBelow(body, credits);
 
   const sections = [];
   let intro = "";

@@ -32,7 +32,7 @@ function QuestionBar({ questions, currentIndex, getStatus, onQuestionSelect }) {
           rel="noopener noreferrer"
           className="question-bar-logo"
         >
-          <img src="/logo-pqv.png" alt="Pourquoi vacciner ?" />
+          <img src="/logo-pqv.webp" alt="Pourquoi vacciner ?" />
         </a>
         <nav
           ref={titlesRef}

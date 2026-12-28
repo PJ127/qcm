@@ -42,10 +42,13 @@ test("only the quote that repeats the takeaway is left out", () => {
 
 test("images go below their paragraph", () => {
   const { intro } = prepareExplanation(
-    '<p>20 %<img src="a.png" width="40">.</p><p>suite</p>'
+    '<p>20 %<img src="a.png" width="40">.</p><p>suite</p>',
+    "",
+    { "a.png": { alt: "Une courbe" } }
   );
   expect(intro).toMatch(
     /^<p>20 %\.<\/p><div class="explanation-figures"><img src="a.png"[^>]*><\/div><p>suite<\/p>$/
   );
   expect(intro).not.toContain("width");
+  expect(intro).toContain('alt="Une courbe"');
 });

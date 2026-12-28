@@ -23,13 +23,8 @@ function Question({
   const isCorrect = validated && question.choices[answer].correct;
   const goodChoice = question.choices.find((choice) => choice.correct);
   const src = validated ? question.explanationImage : question.image;
-  const image = {
-    src,
-    credit: question.credits[src],
-    alt: validated
-      ? `Illustration de l'explication : ${question.title}`
-      : `Illustration de la question : ${question.title}`,
-  };
+  const credit = question.credits[src];
+  const image = { src, credit, alt: credit.alt };
 
   // The button that had the focus is gone once the answer is validated.
   useEffect(() => {

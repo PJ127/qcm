@@ -44,10 +44,11 @@ Chaque dossier de `frontend/content/questions/` contient :
   « Pour aller plus loin » reste hors des sections ;
 - `takeaway.html` : le message à retenir.
 
-Les images sont dans `frontend/public/`, et leur source dans
-`frontend/content/images.json`. `"cleared": true` veut dire que l'on a le droit de
-reproduire l'image ; sinon, `"todo"` dit ce qu'il reste à faire. `npm run build`
-échoue si une question relue montre une image sans ce droit.
+Les images sont dans `frontend/public/`, de préférence en WebP (sans perte pour les
+graphiques). Leur source et leur description, `"alt"`, lue aux personnes qui ne voient
+pas l'image, sont dans `frontend/content/images.json`. `"cleared": true` veut dire que
+l'on a le droit de reproduire l'image ; sinon, `"todo"` dit ce qu'il reste à faire.
+`npm run build` échoue si une question relue montre une image sans ce droit.
 
 ## Règle de relecture
 
