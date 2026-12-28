@@ -58,8 +58,8 @@ Elle vaut pour l'énoncé, les choix, l'explication et le message à retenir.
    exemple pour 100 000 personnes, avec la population, la période et la marge
    d'incertitude. Un pourcentage de baisse ou de hausse ne va jamais seul.
 4. **Faits et opinion.** Le questionnaire expose des faits, et dit ce qui reste
-   incertain ou discuté. L'opinion de l'auteur a sa place dans son livre et sur
-   son site. Le message à retenir résume un fait établi par l'explication.
+   incertain ou discuté. Le message à retenir peut donner l'avis de l'auteur, s'il
+   est présenté comme tel et s'appuie sur des faits vérifiés.
 5. **Ton.** Ne prêter d'intention à personne. Limiter l'ironie ou le jugement ou l'orientation manifeste d'une question.
 6. **Sources.** Ouvrir chaque document, vérifier qu'il dit bien ce que le texte lui
    fait dire, et citer sans couper ce qui nuance. Mettre l'adresse réelle du
