@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Question from "./Question";
 import QuestionBar from "./QuestionBar";
 import Result from "./Result";
@@ -15,7 +15,17 @@ function Quiz({ questions, onImageClick }) {
   const [showResult, setShowResult] = useState(false);
   const question = questions[currentIndex];
 
-  useEffect(() => window.scrollTo(0, 0), [currentIndex, showResult]);
+  const layoutRef = useRef(null);
+  const movedByNext = useRef(false);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    // "Suivant" is gone with its question: the focus goes to the new title.
+    if (movedByNext.current) {
+      layoutRef.current.querySelector("h1").focus({ preventScroll: true });
+    }
+    movedByNext.current = false;
+  }, [currentIndex, showResult]);
 
   const handleSelect = (index) => {
     setCurrentIndex(index);
@@ -23,6 +33,7 @@ function Quiz({ questions, onImageClick }) {
   };
 
   const handleNext = () => {
+    movedByNext.current = true;
     if (isComplete(questions, answers)) {
       setShowResult(true);
     } else {
@@ -36,7 +47,7 @@ function Quiz({ questions, onImageClick }) {
   };
 
   return (
-    <div className="quiz-layout">
+    <div className="quiz-layout" ref={layoutRef}>
       <QuestionBar
         questions={questions}
         currentIndex={showResult ? -1 : currentIndex}

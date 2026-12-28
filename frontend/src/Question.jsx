@@ -61,13 +61,13 @@ function Question({
   };
 
   return (
-    <main className={`question ${validated ? "validated" : ""}`}>
+    <main id="question" className={`question ${validated ? "validated" : ""}`}>
       <div className="question-main">
         <div className="question-heading">
           <p className="question-number">
             Question {questionNumber} sur {totalQuestions} · {question.title}
           </p>
-          <h1>{question.text}</h1>
+          <h1 tabIndex={-1}>{question.text}</h1>
         </div>
         <div className="question-answer">
           <form onSubmit={handleSubmit}>

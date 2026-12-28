@@ -44,6 +44,7 @@ test("a right answer is not corrected", () => {
 test("an answered question keeps its answer, and the quiz ends with the score", () => {
   answer("1968");
   fireEvent.click(screen.getByRole("button", { name: "Suivant" }));
+  expect(document.activeElement.textContent).toBe("Question Tétanos");
   answer("1920");
   fireEvent.click(screen.getByRole("button", { name: /Rougeole/ }));
   screen.getByText("Votre réponse, juste");

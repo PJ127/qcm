@@ -60,7 +60,7 @@
   min-height: 56px;
   padding: 10px 16px;
   box-sizing: border-box;
-  border: 2px solid var(--line);
+  border: 2px solid var(--control);
   border-radius: 10px;
   background-color: #fff;
   cursor: pointer;
@@ -150,7 +150,6 @@
   margin: 20px 0;
   color: var(--correct);
   font-size: 19px;
-  outline: none;
   scroll-margin-bottom: 16px;
 }
 
@@ -168,23 +167,8 @@
   font-size: 24px;
 }
 
-.primary-button {
-  width: 100%;
-  min-height: 52px;
-  background-color: var(--blue);
-  color: #fff;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-form .primary-button {
+.question-answer .primary-button {
   margin-top: 18px;
-}
-
-.primary-button:disabled {
-  background-color: #e3e4ee;
-  color: var(--soft);
-  cursor: not-allowed;
 }
 
 /* Computers: the question stays in place, only the right side scrolls. The left

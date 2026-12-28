@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./ContactModal.css";
+import Dialog from "./Dialog";
 
-function ContactModal({ isOpen, onClose, type }) {
+function ContactModal({ onClose, type }) {
   const [formData, setFormData] = useState({
     email: "",
     nom: "",
@@ -12,7 +13,9 @@ function ContactModal({ isOpen, onClose, type }) {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
+  const [hasFailed, setHasFailed] = useState(false);
   const [attachments, setAttachments] = useState([]);
+  const formRef = useRef(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -62,7 +65,9 @@ function ContactModal({ isOpen, onClose, type }) {
     }
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const [firstError] = Object.keys(newErrors);
+    if (firstError) formRef.current.elements[firstError].focus();
+    return !firstError;
   };
 
   const handleSubmit = async (e) => {
@@ -73,6 +78,8 @@ function ContactModal({ isOpen, onClose, type }) {
     }
 
     setIsSubmitting(true);
+    setHasFailed(false);
+    setSubmitMessage("");
 
     try {
       // Send email via API
@@ -106,6 +113,7 @@ function ContactModal({ isOpen, onClose, type }) {
       }, 3000);
     } catch (error) {
       console.error("Error sending email:", error);
+      setHasFailed(true);
       setSubmitMessage(
         "Une erreur est survenue. Veuillez réessayer plus tard ou écrire directement à contact@pourquoi-vacciner.fr"
       );
@@ -128,164 +136,177 @@ function ContactModal({ isOpen, onClose, type }) {
     onClose();
   };
 
-  if (!isOpen) return null;
+  const title = type === "contribuer" ? "Contribuer" : "Contact";
+
+  // Ties a field to its error for screen readers.
+  const errorProps = (name) => ({
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `${name}-error` : undefined,
+  });
+  const renderError = (name) =>
+    errors[name] && (
+      <span id={`${name}-error`} className="error-message">
+        {errors[name]}
+      </span>
+    );
 
   return (
-    <div className="modal-overlay" onClick={handleClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={handleClose}>
-          ×
+    <Dialog label={title} onClose={handleClose}>
+      <div className="dialog-header">
+        <h2>{title}</h2>
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={handleClose}
+        >
+          Fermer
         </button>
+      </div>
+      <p className="contact-subtitle">
+        {type === "contribuer"
+          ? "Aidez-nous à améliorer ce quiz en proposant des questions ou des corrections"
+          : "Contactez-nous pour toute question ou suggestion"}
+      </p>
 
-        <div className="modal-header">
-          <h2>{type === "contribuer" ? "Contribuer" : "Contact"}</h2>
-          <p className="modal-subtitle">
-            {type === "contribuer"
-              ? "Aidez-nous à améliorer ce quiz en proposant des questions ou des corrections"
-              : "Contactez-nous pour toute question ou suggestion"}
-          </p>
+      <form ref={formRef} onSubmit={handleSubmit} noValidate>
+        <div className="form-group">
+          <label htmlFor="email">
+            Courriel <span className="required">*</span>
+          </label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            autoComplete="email"
+            aria-required="true"
+            value={formData.email}
+            onChange={handleChange}
+            placeholder="votre@courriel.fr"
+            {...errorProps("email")}
+          />
+          {renderError("email")}
         </div>
 
-        <form className="contact-form" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="email">
-              Courriel <span className="required">*</span>
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              className={errors.email ? "error" : ""}
-              placeholder="votre@courriel.fr"
-            />
-            {errors.email && (
-              <span className="error-message">{errors.email}</span>
-            )}
-          </div>
+        <div className="form-group">
+          <label htmlFor="nom">Nom</label>
+          <input
+            type="text"
+            id="nom"
+            name="nom"
+            autoComplete="family-name"
+            value={formData.nom}
+            onChange={handleChange}
+            placeholder="Votre nom (facultatif)"
+          />
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="nom">Nom</label>
-            <input
-              type="text"
-              id="nom"
-              name="nom"
-              value={formData.nom}
-              onChange={handleChange}
-              placeholder="Votre nom (facultatif)"
-            />
-          </div>
+        <div className="form-group">
+          <label htmlFor="prenom">Prénom</label>
+          <input
+            type="text"
+            id="prenom"
+            name="prenom"
+            autoComplete="given-name"
+            value={formData.prenom}
+            onChange={handleChange}
+            placeholder="Votre prénom (facultatif)"
+          />
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="prenom">Prénom</label>
-            <input
-              type="text"
-              id="prenom"
-              name="prenom"
-              value={formData.prenom}
-              onChange={handleChange}
-              placeholder="Votre prénom (facultatif)"
-            />
-          </div>
+        <div className="form-group">
+          <label htmlFor="raison">
+            Raison <span className="required">*</span>
+          </label>
+          <select
+            id="raison"
+            name="raison"
+            value={formData.raison}
+            onChange={handleChange}
+          >
+            <option value="correction">Apporter une correction</option>
+            <option value="question">Proposer une question</option>
+            <option value="courbes">Donner des courbes officielles</option>
+            <option value="autre">Autre</option>
+          </select>
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="raison">
-              Raison <span className="required">*</span>
-            </label>
-            <select
-              id="raison"
-              name="raison"
-              value={formData.raison}
-              onChange={handleChange}
-            >
-              <option value="correction">Apporter une correction</option>
-              <option value="question">Proposer une question</option>
-              <option value="courbes">Donner des courbes officielles</option>
-              <option value="autre">Autre</option>
-            </select>
-          </div>
+        <div className="form-group">
+          <label htmlFor="message">
+            Message <span className="required">*</span>
+          </label>
+          <textarea
+            id="message"
+            name="message"
+            aria-required="true"
+            value={formData.message}
+            onChange={handleChange}
+            rows="6"
+            placeholder="Votre message..."
+            {...errorProps("message")}
+          />
+          {renderError("message")}
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="message">
-              Message <span className="required">*</span>
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              value={formData.message}
-              onChange={handleChange}
-              className={errors.message ? "error" : ""}
-              rows="6"
-              placeholder="Votre message..."
-            />
-            {errors.message && (
-              <span className="error-message">{errors.message}</span>
-            )}
-          </div>
+        <div className="form-group">
+          <label htmlFor="attachments">
+            Pièces jointes <span className="optional">(facultatif)</span>
+          </label>
+          <input
+            type="file"
+            id="attachments"
+            onChange={handleFileChange}
+            multiple
+          />
+          {attachments.length > 0 && (
+            <ul className="attachments-list">
+              {attachments.map((attachment, index) => (
+                <li key={index}>
+                  <span>{attachment.filename}</span>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    aria-label={`Retirer ${attachment.filename}`}
+                    onClick={() => removeAttachment(index)}
+                  >
+                    Retirer
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
-          <div className="form-group">
-            <label htmlFor="attachments">
-              Pièces jointes{" "}
-              <span style={{ fontSize: "0.9em", color: "#666" }}>
-                (optionnel)
-              </span>
-            </label>
-            <input
-              type="file"
-              id="attachments"
-              onChange={handleFileChange}
-              multiple
-              className="file-input"
-            />
-            {attachments.length > 0 && (
-              <div className="attachments-list">
-                {attachments.map((att, index) => (
-                  <div key={index} className="attachment-item">
-                    <span className="attachment-name">📎 {att.filename}</span>
-                    <button
-                      type="button"
-                      onClick={() => removeAttachment(index)}
-                      className="remove-attachment"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="form-footer">
-            <p className="info-text">
-              💡 Vous pouvez aussi écrire directement à{" "}
-              <a href="mailto:contact@pourquoi-vacciner.fr">
-                contact@pourquoi-vacciner.fr
-              </a>
+        <p className="contact-info">
+          Vous pouvez aussi écrire directement à{" "}
+          <a href="mailto:contact@pourquoi-vacciner.fr">
+            contact@pourquoi-vacciner.fr
+          </a>
+        </p>
+        <div role="status">
+          {submitMessage && (
+            <p className={`submit-message ${hasFailed ? "failed" : ""}`}>
+              {submitMessage}
             </p>
-            {submitMessage && (
-              <p className="success-message">{submitMessage}</p>
-            )}
-            <div className="form-buttons">
-              <button
-                type="button"
-                onClick={handleClose}
-                className="btn-cancel"
-              >
-                Annuler
-              </button>
-              <button
-                type="submit"
-                className="btn-submit"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Envoi..." : "Envoyer"}
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
+          )}
+        </div>
+        <div className="form-buttons">
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={handleClose}
+          >
+            Annuler
+          </button>
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={isSubmitting}
+          >
+            {isSubmitting ? "Envoi..." : "Envoyer"}
+          </button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 

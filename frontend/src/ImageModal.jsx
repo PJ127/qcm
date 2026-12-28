@@ -1,62 +1,24 @@
-import { useEffect } from "react";
+import Dialog from "./Dialog";
 import ImageCredit from "./ImageCredit";
 import "./ImageModal.css";
 
 function ImageModal({ imageSrc, imageAlt, credit, onClose }) {
-  const handleBackdropClick = (e) => {
-    if (e.target === e.currentTarget) {
-      onClose();
-    }
-  };
-
-  const handleDownload = () => {
-    const link = document.createElement("a");
-    link.href = imageSrc;
-    link.download = imageAlt || "image";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
-  // Handle escape key press
-  useEffect(() => {
-    const handleEscapeKey = (event) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    // Add event listener when modal is open
-    document.addEventListener("keydown", handleEscapeKey);
-
-    // Cleanup event listener when component unmounts
-    return () => {
-      document.removeEventListener("keydown", handleEscapeKey);
-    };
-  }, [onClose]);
-
   return (
-    <div className="image-modal-backdrop" onClick={handleBackdropClick}>
-      <div className="image-modal-content">
-        <div className="image-modal-header">
-          <button
-            className="image-modal-button download-button"
-            onClick={handleDownload}
-          >
-            📥 Télécharger
-          </button>
-          <button className="image-modal-button close-button" onClick={onClose}>
-            ✕ Fermer
-          </button>
-        </div>
-        <div className="image-modal-body">
-          <img src={imageSrc} alt={imageAlt} className="image-modal-image" />
-        </div>
-        <div className="image-modal-credit">
-          <ImageCredit credit={credit} />
-        </div>
+    <Dialog label="Image agrandie" className="image-dialog" onClose={onClose}>
+      <div className="dialog-header">
+        <a className="secondary-button" href={imageSrc} download>
+          Télécharger
+        </a>
+        <button type="button" className="secondary-button" onClick={onClose}>
+          Fermer
+        </button>
       </div>
-    </div>
+      {/* Focusable, so that arrow keys can scroll it. */}
+      <div className="image-dialog-view" tabIndex={0}>
+        <img src={imageSrc} alt={imageAlt} />
+      </div>
+      <ImageCredit credit={credit} />
+    </Dialog>
   );
 }
 

@@ -22,6 +22,9 @@ function QuestionBar({ questions, currentIndex, getStatus, onQuestionSelect }) {
 
   return (
     <>
+      <a className="skip-link" href="#question">
+        Aller à la question
+      </a>
       <header className="question-bar">
         <a
           href="http://pourquoi-vacciner.fr"
@@ -71,7 +74,6 @@ function QuestionBar({ questions, currentIndex, getStatus, onQuestionSelect }) {
       </header>
       {contactType && (
         <ContactModal
-          isOpen
           onClose={() => setContactType(null)}
           type={contactType}
         />

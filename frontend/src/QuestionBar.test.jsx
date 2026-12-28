@@ -2,6 +2,14 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import QuestionBar from "./QuestionBar";
 
+// jsdom does not open dialogs.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
+
 afterEach(cleanup);
 
 const questions = ["Rougeole", "Tétanos", "Grippe"].map((title) => ({
@@ -54,4 +62,17 @@ test("both contact forms open from the bar", () => {
     screen.getByRole("button", { name: /^Contribuer/ })
   );
   screen.getByRole("heading", { name: "Contribuer" });
+});
+
+test("an incomplete message is not sent, and the first error gets the focus", () => {
+  window.fetch = vi.fn();
+  renderBar();
+  fireEvent.click(screen.getByRole("button", { name: "Contact" }));
+  fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
+
+  const email = screen.getByLabelText(/Courriel/);
+  expect(document.activeElement).toBe(email);
+  expect(email.getAttribute("aria-invalid")).toBe("true");
+  screen.getByText("Le message est obligatoire");
+  expect(window.fetch).not.toHaveBeenCalled();
 });
