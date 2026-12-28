@@ -12,8 +12,9 @@ test.each(questions)("$id only uses images that exist", (question) => {
   }
 });
 
-test("every image has a source, and is cleared or says what is left to do", () => {
+test("every image has a description and a source, and is cleared or says what is left to do", () => {
   for (const [name, image] of Object.entries(images)) {
+    expect(image.alt, name).toBeTruthy();
     expect(image.source, name).toBeTruthy();
     if (image.cleared) expect(image.license, name).toBeTruthy();
     else expect(image.todo, name).toBeTruthy();
@@ -23,7 +24,7 @@ test("every image has a source, and is cleared or says what is left to do", () =
 // Everything in `public/` goes online, even when no page shows it.
 test("public/ only holds the images of the questions and the logos", () => {
   const used = questions.flatMap(imagesOf);
-  const logos = ["logo-pqv.png", "logo-pqv-petit.png"];
+  const logos = ["logo-pqv.webp", "logo-pqv-petit.png"];
   const expected = [...new Set([...used, ...logos])].sort();
   expect(fs.readdirSync("public").sort()).toEqual(expected);
   expect(Object.keys(images).sort()).toEqual([...new Set(used)].sort());

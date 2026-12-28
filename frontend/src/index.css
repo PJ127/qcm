@@ -1,10 +1,22 @@
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --ink: #16183a;
+  --soft: #565a78;
+  --line: #c9cbe0;
+  --control: #7d81a3;
+  --wash: #eeeefb;
+  --blue: #1f1fc4;
+  --accent: #b8009c;
+  --correct: #12663a;
+  --correct-light: #e0f3e6;
+  --incorrect: #a3241b;
+  --incorrect-light: #fde7e3;
+
+  font-family: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
   color-scheme: light;
-  color: #213547;
+  color: var(--ink);
   background-color: #ffffff;
 
   font-synthesis: none;
@@ -15,22 +27,16 @@
 
 a {
   font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
+  color: var(--blue);
 }
 a:hover {
-  color: #535bf2;
+  text-decoration: none;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
 }
 
 button {
@@ -44,21 +50,61 @@ button {
   cursor: pointer;
   transition: border-color 0.25s;
 }
-button:hover,
-radiobutton:hover {
-  border-color: #646cff;
+button:hover {
+  border-color: var(--blue);
 }
-radiobutton:hover {
-  border-color: #646cff;
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
 }
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+
+/* The focus is moved there by the code, not by the reader. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.skip-link:not(:focus) {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.skip-link:focus {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 20;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background-color: #fff;
+}
+
+.primary-button {
+  width: 100%;
+  min-height: 52px;
+  background-color: var(--blue);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.primary-button:disabled {
+  background-color: #e3e4ee;
+  color: var(--soft);
+  cursor: not-allowed;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .image-credit {
   margin: 6px 0 12px;
-  font-size: 12px;
-  color: #555;
+  font-size: 14px;
+  color: var(--soft);
   overflow-wrap: anywhere;
 }

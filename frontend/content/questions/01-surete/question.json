@@ -2,8 +2,8 @@
   "title": "Sûreté",
   "reviewed": false,
   "text": "Pour vérifier l'efficacité d'un vaccin, on doit comparer le groupe des vaccinés avec un groupe de contrôle dit placebo.\nPour vérifier la sûreté de ce vaccin, compare-t-on les effets secondaires avec le groupe placebo ?",
-  "image": "efficiency_and_effectiveness_fr_efficacy-100.jpg",
-  "explanationImage": "morts_grippe_tétravalent.png",
+  "image": "efficiency_and_effectiveness_fr_efficacy-100.webp",
+  "explanationImage": "morts_grippe_tétravalent.webp",
   "choices": [
     {
       "text": "Non, on les comptabilise uniquement dans le groupe vacciné",

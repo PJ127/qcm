@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import "./Question.css";
 import Explanation from "./Explanation";
-import ImageCredit from "./ImageCredit";
 import Takeaway from "./Takeaway";
+import ZoomableImage from "./ZoomableImage";
+
+const RESULT_MARKS = { right: "✓", wrong: "✕" };
 
 function Question({
   question,
@@ -14,103 +16,134 @@ function Question({
   totalQuestions,
 }) {
   const [selected, setSelected] = useState(answer ?? null);
-  const takeawayRef = useRef(null);
+  const verdictRef = useRef(null);
+  const sideRef = useRef(null);
   const validated = answer !== undefined;
+  const wasValidated = useRef(validated);
   const isCorrect = validated && question.choices[answer].correct;
+  const goodChoice = question.choices.find((choice) => choice.correct);
   const src = validated ? question.explanationImage : question.image;
-  const image = {
-    src,
-    credit: question.credits[src],
-    alt: validated
-      ? `Illustration de l'explication : ${question.title}`
-      : `Illustration de la question : ${question.title}`,
-  };
+  const credit = question.credits[src];
+  const image = { src, credit, alt: credit.alt };
 
+  // The button that had the focus is gone once the answer is validated.
   useEffect(() => {
-    if (validated) {
-      takeawayRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (validated && !wasValidated.current) {
+      verdictRef.current.focus({ preventScroll: true });
+      verdictRef.current.scrollIntoView?.({ block: "nearest" });
+      sideRef.current.scrollTop = 0;
     }
+    wasValidated.current = validated;
   }, [validated]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    if (validated) onNext();
-    else onAnswer(selected);
+    onAnswer(selected);
   };
 
-  const getChoiceClass = (choice, index) => {
-    if (validated && choice.correct) return "radiobutton correct";
-    if (validated && index === answer) return "radiobutton incorrect";
-    return "radiobutton";
+  const getResult = (choice, index) => {
+    if (!validated) return undefined;
+    if (choice.correct) return "right";
+    return index === answer ? "wrong" : "other";
+  };
+
+  const getResultLabel = (choice, index) => {
+    if (!validated) return null;
+    if (index === answer) {
+      return choice.correct ? "Votre réponse, juste" : "Votre réponse";
+    }
+    return choice.correct ? "Bonne réponse" : null;
   };
 
   return (
-    <main className="page">
-      <h1>{question.title}</h1>
-      <div className="quiz-container">
-        <div className="question-and-takeaway-container">
-          <div className="question-container">
-            <h2 className="question-number">
-              Question {questionNumber} / {totalQuestions}
-            </h2>
-            <p className="question-text">{question.text}</p>
-            <form className="choices-container" onSubmit={handleSubmit}>
-              {question.choices.map((choice, index) => (
-                <label key={index} className={getChoiceClass(choice, index)}>
-                  <input
-                    type="radio"
-                    name="choice"
-                    checked={selected === index}
-                    onChange={() => setSelected(index)}
-                    disabled={validated}
-                  />
-                  {choice.text}
-                </label>
-              ))}
-              <div id="answer-and-submit-container">
-                {validated && (
-                  <span
-                    id="correct-answer"
-                    role="status"
-                    className={isCorrect ? "correct" : "incorrect"}
-                  >
-                    {isCorrect ? "Bonne réponse !" : "Mauvaise réponse !"}
-                  </span>
-                )}
-                <button
-                  type="submit"
-                  id="choice-button"
-                  className={validated ? "validated" : ""}
-                  disabled={selected === null}
-                >
-                  {validated ? "Suivant" : "Valider"}
-                </button>
-              </div>
-            </form>
-          </div>
-          <div ref={takeawayRef}>
-            {validated && <Takeaway html={question.takeaway} />}
-          </div>
+    <main id="question" className={`question ${validated ? "validated" : ""}`}>
+      <div className="question-main">
+        <div className="question-heading">
+          <p className="question-number">
+            Question {questionNumber} sur {totalQuestions} · {question.title}
+          </p>
+          <h1 tabIndex={-1}>{question.text}</h1>
         </div>
-        <div className="separator"></div>
-        <div className="image-container">
-          <button
-            type="button"
-            className="image-button"
-            title="Agrandir l'image"
-            onClick={() => onImageClick(image)}
-          >
-            <img src={image.src} alt={image.alt} className="question-image" />
-          </button>
-          <ImageCredit credit={image.credit} />
+        <div className="question-answer">
+          <form onSubmit={handleSubmit}>
+            <fieldset className="choices" disabled={validated}>
+              <legend className="visually-hidden">Choisissez une réponse</legend>
+              {question.choices.map((choice, index) => {
+                const result = getResult(choice, index);
+                const label = getResultLabel(choice, index);
+                return (
+                  <label key={index} className="choice" data-result={result}>
+                    <input
+                      type="radio"
+                      name="choice"
+                      checked={selected === index}
+                      onChange={() => setSelected(index)}
+                    />
+                    {RESULT_MARKS[result] && (
+                      <span className="result-mark" aria-hidden="true">
+                        {RESULT_MARKS[result]}
+                      </span>
+                    )}
+                    <span className="choice-text">{choice.text}</span>
+                    {label && <span className="choice-label">{label}</span>}
+                  </label>
+                );
+              })}
+            </fieldset>
+            {!validated && (
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={selected === null}
+              >
+                Valider
+              </button>
+            )}
+          </form>
           {validated && (
-            <Explanation
-              html={question.explanation}
-              credits={question.credits}
-              onImageClick={onImageClick}
-            />
+            <>
+              <div
+                ref={verdictRef}
+                tabIndex={-1}
+                className="verdict"
+                data-result={isCorrect ? "right" : "wrong"}
+              >
+                <span className="result-mark" aria-hidden="true">
+                  {isCorrect ? RESULT_MARKS.right : RESULT_MARKS.wrong}
+                </span>
+                <div>
+                  <strong>
+                    {isCorrect ? "Bonne réponse" : "Mauvaise réponse"}
+                  </strong>
+                  {!isCorrect && (
+                    <p>Il fallait répondre : {goodChoice.text}</p>
+                  )}
+                </div>
+              </div>
+              <Takeaway html={question.takeaway} />
+            </>
           )}
         </div>
+        {validated && (
+          <button
+            type="button"
+            className="primary-button question-next"
+            onClick={onNext}
+          >
+            Suivant
+          </button>
+        )}
+      </div>
+      <div className="question-side" ref={sideRef}>
+        {validated ? (
+          <Explanation
+            question={question}
+            image={image}
+            onImageClick={onImageClick}
+          />
+        ) : (
+          <ZoomableImage image={image} onImageClick={onImageClick} />
+        )}
       </div>
     </main>
   );

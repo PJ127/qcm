@@ -37,13 +37,18 @@ cd backend && python -m pytest
 Chaque dossier de `frontend/content/questions/` contient :
 
 - `question.json` : titre, énoncé, images, choix (un seul `"correct": true`) ;
-- `explanation.html` : l'explication, dont les liens deviennent des sources numérotées ;
+- `essential.html` : l'essentiel, en trois ou quatre phrases. Tant qu'il manque,
+  `npm run dev` affiche « Texte à écrire » et la question ne peut pas être publiée ;
+- `explanation.html` : l'explication en détails. Chaque `<h4>` ouvre une section
+  repliable, les liens deviennent des sources numérotées, et un dernier paragraphe
+  « Pour aller plus loin » reste hors des sections ;
 - `takeaway.html` : le message à retenir.
 
-Les images sont dans `frontend/public/`, et leur source dans
-`frontend/content/images.json`. `"cleared": true` veut dire que l'on a le droit de
-reproduire l'image ; sinon, `"todo"` dit ce qu'il reste à faire. `npm run build`
-échoue si une question relue montre une image sans ce droit.
+Les images sont dans `frontend/public/`, de préférence en WebP (sans perte pour les
+graphiques). Leur source et leur description, `"alt"`, lue aux personnes qui ne voient
+pas l'image, sont dans `frontend/content/images.json`. `"cleared": true` veut dire que
+l'on a le droit de reproduire l'image ; sinon, `"todo"` dit ce qu'il reste à faire.
+`npm run build` échoue si une question relue montre une image sans ce droit.
 
 ## Règle de relecture
 

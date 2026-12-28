@@ -1,171 +1,200 @@
 {
-  "efficiency_and_effectiveness_fr_efficacy-100.jpg": {
+  "efficiency_and_effectiveness_fr_efficacy-100.webp": {
+    "alt": "Dessin : un groupe placebo et un groupe vacciné, avec moins de malades, en rouge, dans le second. Une réduction de 80 % des malades correspond à une efficacité potentielle de 80 %.",
     "source": "Origine à retrouver",
     "cleared": false,
     "todo": "Retrouver l'auteur et ses conditions, ou refaire le dessin"
   },
-  "morts_grippe_tétravalent.png": {
+  "morts_grippe_tétravalent.webp": {
+    "alt": "Tableau des décès dans l'essai : 9 parmi les 3 036 personnes ayant reçu le vaccin tétravalent, 3 parmi les 1 010 ayant reçu le vaccin trivalent, avec le pays, l'âge, la cause et le délai après la vaccination.",
     "source": "Kieninger et al., BMC Infectious Diseases, 2013, tableau 7 (surlignage ajouté)",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3750613/",
     "license": "CC BY 2.0",
     "cleared": true
   },
-  "Rougeole_haut_qcm.png": {
+  "Rougeole_haut_qcm.webp": {
+    "alt": "Courbe des décès par rougeole en Angleterre et au Pays de Galles, de 1842 à 2013 : de 300 à 600 par million d'habitants au XIXe siècle, puis une forte baisse, jusqu'à presque zéro vers 1960. Quatre dates sont repérées : A vers 1889, B vers 1920, C vers 1968 et D vers 1984.",
     "source": "Pourquoi vacciner (loindutroupeau), d'après Creighton et l'Office for National Statistics",
     "url": "https://loindutroupeau.blogspot.com/",
     "license": "LGPL",
     "cleared": true
   },
-  "Rougeole.png": {
+  "Rougeole.webp": {
+    "alt": "Courbes de la rougeole en Angleterre et au Pays de Galles. À gauche, les décès par million d'habitants depuis 1842, presque nuls bien avant le vaccin de 1968. À droite, depuis 1956, les décès et le nombre de cas, qui baissent tous deux après 1968, et la couverture vaccinale.",
     "source": "Pourquoi vacciner (loindutroupeau), sources des données sur l'image",
     "url": "https://loindutroupeau.blogspot.com/",
     "license": "LGPL",
     "cleared": true
   },
-  "couverture_rougeole_france_1979-2001.gif": {
+  "couverture_rougeole_france_1979-2001.webp": {
+    "alt": "Graphique en barres de la couverture vaccinale contre la rougeole en France, de 1979 à 2000 : à 2 ans, elle passe d'environ 20 % à un peu plus de 80 %.",
     "source": "Origine à retrouver (figure 1, « Couverture vaccinale contre la rougeole à 2 ans et 6 ans, 1979-2000 »)",
     "cleared": false,
     "todo": "Retrouver l'article, puis ses conditions, ou refaire la courbe"
   },
-  "measles_lives_saved_EMA.png": {
+  "measles_lives_saved_EMA.webp": {
+    "alt": "Infographie de l'Agence européenne des médicaments, en anglais : 94 millions de vies sauvées dans le monde en 50 ans par les vaccins contre la rougeole, soit plus que les 83,5 millions d'habitants de l'Allemagne.",
     "source": "Agence européenne des médicaments",
     "url": "https://www.ema.europa.eu/en/human-regulatory-overview/public-health-threats/vaccine-preventable-diseases-key-facts/measles",
     "license": "© EMA, reproduction autorisée avec mention de la source",
     "cleared": true
   },
-  "measles_notifications_GB.png": {
+  "measles_notifications_GB.webp": {
+    "alt": "Courbes de 1950 à 2004, en anglais : les cas de rougeole déclarés varient d'environ 150 000 à plus de 700 000 par an avant le vaccin de 1968, puis baissent jusqu'à presque zéro. La couverture vaccinale passe d'environ 45 % à 90 %, puis à 80 %.",
     "source": "Origine à retrouver (déclarations de rougeole au Royaume-Uni, 1950-2004)",
     "cleared": false,
     "todo": "Retrouver la publication, puis ses conditions, ou refaire la courbe"
   },
-  "rougeole-incidence.png": {
+  "rougeole-incidence.webp": {
+    "alt": "Graphique de la rougeole en France de 1985 à 2005 : le nombre de cas passe de près de 500 000 en 1987 à quelques milliers, tandis que la couverture vaccinale à 2 ans monte d'environ 35 % à 87 %.",
     "source": "Guide des vaccinations, Inpes, 2012, p. 203",
     "url": "https://web.archive.org/web/20251029172109/https://sante.gouv.fr/IMG/pdf/Guide_des_vaccinations_edition_2012.pdf",
     "cleared": false,
     "todo": "Vérifier les conditions de reproduction du guide, ou refaire la courbe"
   },
-  "couverture_tétanos_pays_europe.png": {
+  "couverture_tétanos_pays_europe.webp": {
+    "alt": "Courbes de la Banque mondiale, de 1980 à 2018 : la couverture par le vaccin diphtérie-tétanos-coqueluche dépasse 90 % en Bulgarie, en Islande, au Royaume-Uni et en France. En Ukraine, elle tombe d'environ 98 % à 20 % vers 2015, puis remonte à 50 %.",
     "source": "Banque mondiale, données OMS et Unicef",
     "url": "https://data.worldbank.org/indicator/SH.IMM.IDPT?end=2018&locations=IS-BG-GB-UA-FR&start=1980&view=chart",
     "license": "CC BY 4.0",
     "cleared": true
   },
-  "tétanos_ukraine.png": {
+  "tétanos_ukraine.webp": {
+    "alt": "Courbes du tétanos en Ukraine de 1992 à 2018. Les cas passent d'une centaine à une vingtaine par an et les décès d'une soixantaine à quelques-uns, avec des années sans données. La couverture vaccinale, proche de 100 % jusqu'en 2007, chute ensuite.",
     "source": "Pourquoi vacciner (loindutroupeau), d'après les données de l'OMS",
     "url": "https://loindutroupeau.blogspot.com/",
     "license": "© l'auteur du site",
     "cleared": true
   },
-  "cas_par_age_europe_entourée.png": {
+  "cas_par_age_europe_entourée.webp": {
+    "alt": "Graphique en barres des cas de tétanos déclarés en Europe en 2014, selon l'âge : aucun de 0 à 4 ans, environ 0,01 pour 100 000 habitants de 5 à 64 ans, et jusqu'à 0,12 chez les femmes de 65 ans et plus. La tranche de 0 à 4 ans est entourée.",
     "source": "Centre européen de prévention et de contrôle des maladies, Annual epidemiological report 2015, Tetanus (texte et cercle rouges ajoutés)",
     "url": "https://www.ecdc.europa.eu/en/publications-data/tetanus-annual-epidemiological-report-2016-2014-data/",
     "license": "© ECDC, 2016, reproduction autorisée avec mention de la source",
     "cleared": true
   },
-  "vaccin_grippe_marche.png": {
+  "vaccin_grippe_marche.webp": {
+    "alt": "Capture d'une vidéo : des mains remplissent une seringue à partir d'un flacon, avec le titre « Le vaccin contre la grippe, ça marche ? ».",
     "source": "Capture d'une vidéo, origine à retrouver",
     "cleared": false,
     "todo": "Remplacer l'image, ou obtenir l'accord de l'éditeur et du photographe"
   },
   "bcg_préserver_enfants.jpg": {
+    "alt": "Affiche ancienne : une infirmière serre un enfant contre elle, avec le texte « Faites préserver vos enfants contre la tuberculose par le vaccin B.C.G. ».",
     "source": "Affiche signée Vilá, Institut Pasteur",
     "cleared": false,
     "todo": "Vérifier si l'affiche est dans le domaine public, et trouver une copie de référence"
   },
-  "BCG_Europe.png": {
+  "BCG_Europe.webp": {
+    "alt": "Nuage de points des pays d'Europe en 2003 : l'incidence de la tuberculose selon la couverture par le BCG. L'Espagne et l'Allemagne, sans vaccination systématique, sont sous 20 cas pour 100 000 habitants. Parmi les pays très vaccinés, l'incidence va de moins de 10 à environ 140 en Roumanie.",
     "source": "Pourquoi vacciner (loindutroupeau), d'après Eurosurveillance, 2006",
     "url": "https://loindutroupeau.blogspot.com/",
     "license": "LGPL",
     "cleared": true
   },
-  "tuberculose_suivant_pays_2001.png": {
+  "tuberculose_suivant_pays_2001.webp": {
+    "alt": "Graphique en barres de la tuberculose en France métropolitaine en 2001, selon l'âge et le pays de naissance : au plus 12 cas pour 100 000 habitants chez les personnes nées en France, de 25 à 42 chez celles nées au Maghreb, et de 55 à 175 chez celles nées ailleurs en Afrique.",
     "source": "Groupe de travail du Conseil supérieur d'hygiène publique de France, 2004, figure 4",
     "url": "https://www.sciencedirect.com/science/article/pii/S0399077X04001581",
     "cleared": false,
     "todo": "Demander l'autorisation à l'éditeur, ou refaire la courbe"
   },
   "pub_gardasil.jpg": {
+    "alt": "Infographie sur le Gardasil : 2 ou 3 doses selon l'âge, 123 € par dose, remboursé à 65 %. Couverture vaccinale : moins de 30 % en France, 70 % au Danemark, 80 % au Royaume-Uni et au Portugal.",
     "source": "Infographie Idé, photo Reuters",
     "cleared": false,
     "todo": "Remplacer l'image, ou acheter le droit de la reproduire"
   },
-  "efficacité_gardasil.png": {
+  "efficacité_gardasil.webp": {
+    "alt": "Tableau de l'efficacité du Gardasil contre les lésions précédant le cancer du col, d'après la fiche de Merck. Pour tous les VPH, à 16-26 ans : 18,4 % dans l'ensemble de la population et 33,8 % chez les femmes non infectées avant la première dose. À 9-15 ans, l'efficacité n'est pas connue.",
     "source": "Pourquoi vacciner (loindutroupeau), d'après la fiche produit du Gardasil, Merck",
     "url": "https://loindutroupeau.blogspot.com/",
     "license": "© l'auteur du site",
     "cleared": true
   },
-  "gardasil_markers.png": {
+  "gardasil_markers.webp": {
+    "alt": "Extrait de la fiche du Gardasil, en anglais : les lésions CIN 2/3 et AIS précèdent le cancer du col. Elles ont servi de critère d'efficacité dans les essais chez les femmes de 16 à 26 ans.",
     "source": "Fiche produit du Gardasil, Merck (surlignage ajouté)",
     "url": "https://www.fda.gov/files/vaccines,%20blood%20%26%20biologics/published/Package-Insert---Gardasil.pdf",
     "cleared": false,
     "todo": "Remplacer l'image par une citation dans le texte"
   },
-  "fiche_gardasil_merck_efficacy_fig15.png": {
+  "fiche_gardasil_merck_efficacy_fig15.webp": {
+    "alt": "Tableau 15 de la fiche du Gardasil, en anglais, chez les femmes de 16 à 26 ans, pour tous les types de VPH. Lésions CIN 2/3 ou AIS : 18,4 % de moins dans l'ensemble du groupe, 42,7 % de moins chez celles non infectées au départ.",
     "source": "Fiche produit du Gardasil, Merck, tableau 15 (surlignage ajouté)",
     "url": "https://www.fda.gov/files/vaccines,%20blood%20%26%20biologics/published/Package-Insert---Gardasil.pdf",
     "cleared": false,
     "todo": "Refaire un tableau à partir des chiffres, ou demander l'autorisation"
   },
-  "quadrivalent_does_not_reduce_all_hrHPV_infection_rate.png": {
+  "quadrivalent_does_not_reduce_all_hrHPV_infection_rate.webp": {
+    "alt": "Extrait d'un article, en anglais : une seule dose du vaccin quadrivalent protège bien contre les VPH 16 et 18, mais n'a pas réduit le taux d'infection par l'ensemble des VPH à haut risque.",
     "source": "Vaccines, 2024, section 3.2.2 (surlignage ajouté)",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11436243/",
     "license": "CC BY 4.0",
     "cleared": true
   },
-  "seuil_éradication_maladies.png": {
+  "seuil_éradication_maladies.webp": {
+    "alt": "Extrait d'un dossier du ministère de la Santé : tableau du seuil d'immunité de groupe par maladie, de 80 % pour la diphtérie à 94 % pour la rougeole.",
     "source": "Ministère de la Santé, dossier pédagogique « La protection collective », 2017, p. 6 (surlignage ajouté)",
     "url": "https://sante.gouv.fr/IMG/pdf/dossier_pedagogique_protection_collective_vaccination_191017.pdf",
     "cleared": false,
     "todo": "Vérifier les conditions de reproduction du dossier, ou refaire le tableau"
   },
-  "Asthme_facteur_risque_14.png": {
+  "Asthme_facteur_risque_14.webp": {
+    "alt": "Tableau d'une étude, en anglais : le risque d'asthme des enfants vaccinés contre diphtérie, tétanos, coqueluche et polio est de 14,0 par rapport aux non-vaccinés, et de 10,33 après ajustement sur le nombre de consultations. Le reste du tableau est flouté.",
     "source": "McKeever et al., American Journal of Public Health, 2004 (tableau 2, lignes floutées et annotations ajoutées)",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1448377/",
     "license": "© American Journal of Public Health",
     "cleared": false,
     "todo": "Demander l'autorisation, ou refaire un tableau à partir des chiffres"
   },
-  "Asthme_conclusion.png": {
+  "Asthme_conclusion.webp": {
+    "alt": "Résumé de l'étude de McKeever, 2004, en anglais. Conclusion surlignée : les vaccinations de routine recommandées ne sont pas un facteur de risque d'asthme ou d'eczéma.",
     "source": "McKeever et al., American Journal of Public Health, 2004 (résumé, surlignage ajouté)",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1448377/",
     "license": "© American Journal of Public Health",
     "cleared": false,
     "todo": "Demander l'autorisation, ou refaire un tableau à partir des chiffres"
   },
-  "asthme_catégories.png": {
+  "asthme_catégories.webp": {
+    "alt": "Tableau de la même étude selon le nombre de consultations dans les six premiers mois. Risque d'asthme des vaccinés : 11,5 pour 0 à 3 consultations, 4,00 pour 4 à 6. Au-delà, aucun cas chez les non-vaccinés, très peu nombreux.",
     "source": "McKeever et al., American Journal of Public Health, 2004 (tableau 2, lignes floutées et annotations ajoutées)",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1448377/",
     "license": "© American Journal of Public Health",
     "cleared": false,
     "todo": "Demander l'autorisation, ou refaire un tableau à partir des chiffres"
   },
-  "eczéma_facteur_de_risque.png": {
+  "eczéma_facteur_de_risque.webp": {
+    "alt": "Tableau de la même étude pour l'eczéma, en anglais : risque de 9,40 chez les vaccinés contre diphtérie, tétanos, coqueluche et polio, et de 4,61 chez les vaccinés par le ROR. Après ajustement sur les consultations : 7,51 et 3,50.",
     "source": "McKeever et al., American Journal of Public Health, 2004 (tableau sur l'eczéma, surlignage ajouté)",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1448377/",
     "license": "© American Journal of Public Health",
     "cleared": false,
     "todo": "Demander l'autorisation, ou refaire un tableau à partir des chiffres"
   },
-  "international_immunization_schedule.png": {
+  "international_immunization_schedule.webp": {
+    "alt": "Tableau, en anglais, des vaccins recommandés ou obligatoires avant un an dans 34 pays en 2008-2009 : de 12 doses en Suède ou au Japon à 26 aux États-Unis, 19 en France.",
     "source": "Miller et Goldman, Human and Experimental Toxicology, 2011, tableau 2",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3170075/",
     "license": "CC BY 2.0",
     "cleared": true
   },
-  "vaccine_doses_versus_death_rate.png": {
+  "vaccine_doses_versus_death_rate.webp": {
+    "alt": "Nuage de points de 30 pays en 2009, en anglais : la mortalité infantile selon le nombre de doses de vaccins. La droite de tendance monte d'environ 3,5 à 5,5 décès pour 1 000 entre 12 et 26 doses (r = 0,7).",
     "source": "Miller et Goldman, Human and Experimental Toxicology, 2011, figure 1",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3170075/",
     "license": "CC BY 2.0",
     "cleared": true
   },
-  "Doses_infantiles_et_mortalite.png": {
+  "Doses_infantiles_et_mortalite.webp": {
+    "alt": "Deux nuages de points par pays, selon le nombre de doses avant 12 mois. À gauche, la mortalité infantile tend à augmenter avec les doses (r = 0,51). À droite, la mortalité générale ne varie presque pas (r = -0,07).",
     "source": "Pourquoi vacciner (loindutroupeau), d'après l'OMS et la CIA",
     "url": "https://loindutroupeau.blogspot.com/",
     "license": "LGPL",
     "cleared": true
   },
-  "Doses_infantiles_et_mortalite_après_deux_mois.png": {
+  "Doses_infantiles_et_mortalite_après_deux_mois.webp": {
+    "alt": "Les deux mêmes nuages de points, avec la mortalité des enfants après deux mois. Le lien avec le nombre de doses n'est plus significatif (r = 0,24, p = 0,16), et la mortalité générale ne varie presque pas.",
     "source": "Pourquoi vacciner (loindutroupeau), sources des données sur l'image",
     "url": "https://loindutroupeau.blogspot.com/",
     "license": "LGPL",

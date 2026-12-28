@@ -3,12 +3,10 @@ import "./Takeaway.css";
 
 function Takeaway({ html }) {
   return (
-    <div className="takeaway-container">
-      <div
-        id="takeaway"
-        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }}
-      />
-    </div>
+    <aside className="takeaway">
+      <h2>À retenir, selon l'auteur</h2>
+      <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />
+    </aside>
   );
 }
 
