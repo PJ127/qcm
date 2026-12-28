@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./Question.css";
 import Explanation from "./Explanation";
+import ImageCredit from "./ImageCredit";
 import Takeaway from "./Takeaway";
 
 function Question({
@@ -16,8 +17,10 @@ function Question({
   const takeawayRef = useRef(null);
   const validated = answer !== undefined;
   const isCorrect = validated && question.choices[answer].correct;
+  const src = validated ? question.explanationImage : question.image;
   const image = {
-    src: validated ? question.explanationImage : question.image,
+    src,
+    credit: question.credits[src],
     alt: validated
       ? `Illustration de l'explication : ${question.title}`
       : `Illustration de la question : ${question.title}`,
@@ -99,9 +102,11 @@ function Question({
           >
             <img src={image.src} alt={image.alt} className="question-image" />
           </button>
+          <ImageCredit credit={image.credit} />
           {validated && (
             <Explanation
               html={question.explanation}
+              credits={question.credits}
               onImageClick={onImageClick}
             />
           )}

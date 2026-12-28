@@ -4,7 +4,22 @@ import path from "node:path";
 const MODULE_ID = "virtual:questions";
 const RESOLVED_ID = "\0" + MODULE_ID;
 
+// The files of `public/` that a question shows.
+export function imagesOf({ image, explanationImage, explanation }) {
+  const inText = [...explanation.matchAll(/<img[^>]*src="([^"]+)"/g)];
+  return [...new Set([image, explanationImage, ...inText.map((m) => m[1])])];
+}
+
+// `content/images.json` says where each image comes from. `cleared` is true once
+// we know that we may reproduce it; until then, `todo` says what is left to do.
+export function readImages(directory) {
+  return JSON.parse(
+    fs.readFileSync(path.join(directory, "..", "images.json"), "utf8")
+  );
+}
+
 export function readQuestions(directory) {
+  const images = readImages(directory);
   return fs
     .readdirSync(directory)
     .sort()
@@ -16,17 +31,28 @@ export function readQuestions(directory) {
       if (correct.length !== 1) {
         throw new Error(`${id}: expected exactly one correct choice`);
       }
+      const explanation = read("explanation.html");
+      const credits = {};
+      for (const image of imagesOf({ ...question, explanation })) {
+        if (!images[image]) {
+          throw new Error(`${id}: ${image} is missing from images.json`);
+        }
+        const { source, url, license } = images[image];
+        credits[image] = { source, url, license };
+      }
       return {
         id,
         ...question,
-        explanation: read("explanation.html"),
+        explanation,
         takeaway: read("takeaway.html"),
+        credits,
       };
     });
 }
 
 // Serves the questions of `directory` as a module. A production build only
-// contains the questions marked `"reviewed": true`, and fails when there is none.
+// contains the questions marked `"reviewed": true`. It fails when there is none, or
+// when one of them shows an image that is not cleared.
 export default function questionsPlugin(directory) {
   let isBuild = false;
   return {
@@ -45,13 +71,21 @@ export default function questionsPlugin(directory) {
         if (questions.length === 0) {
           this.error("No reviewed question to publish: see README.md");
         }
+        const images = readImages(directory);
+        const blocked = questions
+          .flatMap(imagesOf)
+          .filter((image) => !images[image].cleared);
+        if (blocked.length > 0) {
+          this.error(`Images not cleared in images.json: ${blocked.join(", ")}`);
+        }
       }
       return `export default ${JSON.stringify(questions)}`;
     },
     configureServer(server) {
-      server.watcher.add(directory);
+      const content = path.dirname(directory);
+      server.watcher.add(content);
       server.watcher.on("all", (event, file) => {
-        if (!file.startsWith(directory)) return;
+        if (!file.startsWith(content)) return;
         const module = server.moduleGraph.getModuleById(RESOLVED_ID);
         if (module) server.moduleGraph.invalidateModule(module);
         server.ws.send({ type: "full-reload" });

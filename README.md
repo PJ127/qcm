@@ -40,11 +40,42 @@ Chaque dossier de `frontend/content/questions/` contient :
 - `explanation.html` : l'explication, dont les liens deviennent des sources numérotées ;
 - `takeaway.html` : le message à retenir.
 
-Les images sont dans `frontend/public/`.
+Les images sont dans `frontend/public/`, et leur source dans
+`frontend/content/images.json`. `"cleared": true` veut dire que l'on a le droit de
+reproduire l'image ; sinon, `"todo"` dit ce qu'il reste à faire. `npm run build`
+échoue si une question relue montre une image sans ce droit.
+
+## Règle de relecture
+
+Elle vaut pour l'énoncé, les choix, l'explication et le message à retenir.
+
+1. **Preuves.** S'appuyer d'abord sur les revues systématiques et les grandes
+   études, les plus récentes possible. Une étude isolée est signalée comme telle.
+   La bonne réponse est celle que soutient l'ensemble des études.
+2. **Association et cause.** « A est associé à B » ne veut pas dire « A cause B ».
+   Dire ce que l'étude permet de conclure, et les autres explications possibles.
+3. **Chiffres.** Donner les bénéfices et les risques sur la même échelle, par
+   exemple pour 100 000 personnes, avec la population, la période et la marge
+   d'incertitude. Un pourcentage de baisse ou de hausse ne va jamais seul.
+4. **Faits et opinion.** Le questionnaire expose des faits, et dit ce qui reste
+   incertain ou discuté. Le message à retenir peut donner l'avis de l'auteur, s'il
+   est présenté comme tel et s'appuie sur des faits vérifiés.
+5. **Ton.** Ne prêter d'intention à personne. Limiter l'ironie ou le jugement ou l'orientation manifeste d'une question.
+6. **Sources.** Ouvrir chaque document, vérifier qu'il dit bien ce que le texte lui
+   fait dire, et citer sans couper ce qui nuance. Mettre l'adresse réelle du
+   document, jamais une redirection de moteur de recherche.
+7. **Images.** N'utiliser que des images que l'on a le droit de reproduire, avec
+   leur source. Un graphique suit les mêmes règles que le texte : période
+   complète, axes lisibles.
 
 ## Relecture avant publication
 
+Une question est relue quand elle suit la règle ci-dessus et que chacune de ses
+sources a été vérifiée. On la marque alors `"reviewed": true`.
+
 `npm run dev` montre toutes les questions. `npm run build`, qui prépare la version
-à mettre en ligne, ne garde que celles marquées `"reviewed": true`, et échoue s'il
-n'y en a aucune. Ne marquer une question relue qu'après avoir vérifié sa réponse,
-son explication et chacune de ses sources.
+à mettre en ligne, ne garde que les questions relues, et échoue s'il n'y en a
+aucune.
+
+Avant la mise en ligne, un professionnel de santé relit l'ensemble des questions.
+Toute modification de fond ultérieure lui est soumise aussi.

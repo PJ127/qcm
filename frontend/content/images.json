@@ -1,0 +1,174 @@
+{
+  "efficiency_and_effectiveness_fr_efficacy-100.jpg": {
+    "source": "Origine à retrouver",
+    "cleared": false,
+    "todo": "Retrouver l'auteur et ses conditions, ou refaire le dessin"
+  },
+  "morts_grippe_tétravalent.png": {
+    "source": "Kieninger et al., BMC Infectious Diseases, 2013, tableau 7 (surlignage ajouté)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3750613/",
+    "license": "CC BY 2.0",
+    "cleared": true
+  },
+  "Rougeole_haut_qcm.png": {
+    "source": "Pourquoi vacciner (loindutroupeau), d'après Creighton et l'Office for National Statistics",
+    "url": "https://loindutroupeau.blogspot.com/",
+    "license": "LGPL",
+    "cleared": true
+  },
+  "Rougeole.png": {
+    "source": "Pourquoi vacciner (loindutroupeau), sources des données sur l'image",
+    "url": "https://loindutroupeau.blogspot.com/",
+    "license": "LGPL",
+    "cleared": true
+  },
+  "couverture_rougeole_france_1979-2001.gif": {
+    "source": "Origine à retrouver (figure 1, « Couverture vaccinale contre la rougeole à 2 ans et 6 ans, 1979-2000 »)",
+    "cleared": false,
+    "todo": "Retrouver l'article, puis ses conditions, ou refaire la courbe"
+  },
+  "measles_lives_saved_EMA.png": {
+    "source": "Agence européenne des médicaments",
+    "url": "https://www.ema.europa.eu/en/human-regulatory-overview/public-health-threats/vaccine-preventable-diseases-key-facts/measles",
+    "license": "© EMA, reproduction autorisée avec mention de la source",
+    "cleared": true
+  },
+  "measles_notifications_GB.png": {
+    "source": "Origine à retrouver (déclarations de rougeole au Royaume-Uni, 1950-2004)",
+    "cleared": false,
+    "todo": "Retrouver la publication, puis ses conditions, ou refaire la courbe"
+  },
+  "rougeole-incidence.png": {
+    "source": "Guide des vaccinations, Inpes, 2012, p. 203",
+    "url": "https://web.archive.org/web/20251029172109/https://sante.gouv.fr/IMG/pdf/Guide_des_vaccinations_edition_2012.pdf",
+    "cleared": false,
+    "todo": "Vérifier les conditions de reproduction du guide, ou refaire la courbe"
+  },
+  "couverture_tétanos_pays_europe.png": {
+    "source": "Banque mondiale, données OMS et Unicef",
+    "url": "https://data.worldbank.org/indicator/SH.IMM.IDPT?end=2018&locations=IS-BG-GB-UA-FR&start=1980&view=chart",
+    "license": "CC BY 4.0",
+    "cleared": true
+  },
+  "tétanos_ukraine.png": {
+    "source": "Pourquoi vacciner (loindutroupeau), d'après les données de l'OMS",
+    "url": "https://loindutroupeau.blogspot.com/",
+    "license": "© l'auteur du site",
+    "cleared": true
+  },
+  "cas_par_age_europe_entourée.png": {
+    "source": "Centre européen de prévention et de contrôle des maladies, Annual epidemiological report 2015, Tetanus (texte et cercle rouges ajoutés)",
+    "url": "https://www.ecdc.europa.eu/en/publications-data/tetanus-annual-epidemiological-report-2016-2014-data/",
+    "license": "© ECDC, 2016, reproduction autorisée avec mention de la source",
+    "cleared": true
+  },
+  "vaccin_grippe_marche.png": {
+    "source": "Capture d'une vidéo, origine à retrouver",
+    "cleared": false,
+    "todo": "Remplacer l'image, ou obtenir l'accord de l'éditeur et du photographe"
+  },
+  "bcg_préserver_enfants.jpg": {
+    "source": "Affiche signée Vilá, Institut Pasteur",
+    "cleared": false,
+    "todo": "Vérifier si l'affiche est dans le domaine public, et trouver une copie de référence"
+  },
+  "BCG_Europe.png": {
+    "source": "Pourquoi vacciner (loindutroupeau), d'après Eurosurveillance, 2006",
+    "url": "https://loindutroupeau.blogspot.com/",
+    "license": "LGPL",
+    "cleared": true
+  },
+  "tuberculose_suivant_pays_2001.png": {
+    "source": "Groupe de travail du Conseil supérieur d'hygiène publique de France, 2004, figure 4",
+    "url": "https://www.sciencedirect.com/science/article/pii/S0399077X04001581",
+    "cleared": false,
+    "todo": "Demander l'autorisation à l'éditeur, ou refaire la courbe"
+  },
+  "pub_gardasil.jpg": {
+    "source": "Infographie Idé, photo Reuters",
+    "cleared": false,
+    "todo": "Remplacer l'image, ou acheter le droit de la reproduire"
+  },
+  "efficacité_gardasil.png": {
+    "source": "Pourquoi vacciner (loindutroupeau), d'après la fiche produit du Gardasil, Merck",
+    "url": "https://loindutroupeau.blogspot.com/",
+    "license": "© l'auteur du site",
+    "cleared": true
+  },
+  "gardasil_markers.png": {
+    "source": "Fiche produit du Gardasil, Merck (surlignage ajouté)",
+    "url": "https://www.fda.gov/files/vaccines,%20blood%20%26%20biologics/published/Package-Insert---Gardasil.pdf",
+    "cleared": false,
+    "todo": "Remplacer l'image par une citation dans le texte"
+  },
+  "fiche_gardasil_merck_efficacy_fig15.png": {
+    "source": "Fiche produit du Gardasil, Merck, tableau 15 (surlignage ajouté)",
+    "url": "https://www.fda.gov/files/vaccines,%20blood%20%26%20biologics/published/Package-Insert---Gardasil.pdf",
+    "cleared": false,
+    "todo": "Refaire un tableau à partir des chiffres, ou demander l'autorisation"
+  },
+  "quadrivalent_does_not_reduce_all_hrHPV_infection_rate.png": {
+    "source": "Vaccines, 2024, section 3.2.2 (surlignage ajouté)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11436243/",
+    "license": "CC BY 4.0",
+    "cleared": true
+  },
+  "seuil_éradication_maladies.png": {
+    "source": "Ministère de la Santé, dossier pédagogique « La protection collective », 2017, p. 6 (surlignage ajouté)",
+    "url": "https://sante.gouv.fr/IMG/pdf/dossier_pedagogique_protection_collective_vaccination_191017.pdf",
+    "cleared": false,
+    "todo": "Vérifier les conditions de reproduction du dossier, ou refaire le tableau"
+  },
+  "Asthme_facteur_risque_14.png": {
+    "source": "McKeever et al., American Journal of Public Health, 2004 (tableau 2, lignes floutées et annotations ajoutées)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1448377/",
+    "license": "© American Journal of Public Health",
+    "cleared": false,
+    "todo": "Demander l'autorisation, ou refaire un tableau à partir des chiffres"
+  },
+  "Asthme_conclusion.png": {
+    "source": "McKeever et al., American Journal of Public Health, 2004 (résumé, surlignage ajouté)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1448377/",
+    "license": "© American Journal of Public Health",
+    "cleared": false,
+    "todo": "Demander l'autorisation, ou refaire un tableau à partir des chiffres"
+  },
+  "asthme_catégories.png": {
+    "source": "McKeever et al., American Journal of Public Health, 2004 (tableau 2, lignes floutées et annotations ajoutées)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1448377/",
+    "license": "© American Journal of Public Health",
+    "cleared": false,
+    "todo": "Demander l'autorisation, ou refaire un tableau à partir des chiffres"
+  },
+  "eczéma_facteur_de_risque.png": {
+    "source": "McKeever et al., American Journal of Public Health, 2004 (tableau sur l'eczéma, surlignage ajouté)",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1448377/",
+    "license": "© American Journal of Public Health",
+    "cleared": false,
+    "todo": "Demander l'autorisation, ou refaire un tableau à partir des chiffres"
+  },
+  "international_immunization_schedule.png": {
+    "source": "Miller et Goldman, Human and Experimental Toxicology, 2011, tableau 2",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3170075/",
+    "license": "CC BY 2.0",
+    "cleared": true
+  },
+  "vaccine_doses_versus_death_rate.png": {
+    "source": "Miller et Goldman, Human and Experimental Toxicology, 2011, figure 1",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3170075/",
+    "license": "CC BY 2.0",
+    "cleared": true
+  },
+  "Doses_infantiles_et_mortalite.png": {
+    "source": "Pourquoi vacciner (loindutroupeau), d'après l'OMS et la CIA",
+    "url": "https://loindutroupeau.blogspot.com/",
+    "license": "LGPL",
+    "cleared": true
+  },
+  "Doses_infantiles_et_mortalite_après_deux_mois.png": {
+    "source": "Pourquoi vacciner (loindutroupeau), sources des données sur l'image",
+    "url": "https://loindutroupeau.blogspot.com/",
+    "license": "LGPL",
+    "cleared": true
+  }
+}

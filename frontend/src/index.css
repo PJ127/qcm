@@ -55,3 +55,10 @@ button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
 }
+
+.image-credit {
+  margin: 6px 0 12px;
+  font-size: 12px;
+  color: #555;
+  overflow-wrap: anywhere;
+}

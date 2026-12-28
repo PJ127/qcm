@@ -1,7 +1,8 @@
 import { useEffect } from "react";
+import ImageCredit from "./ImageCredit";
 import "./ImageModal.css";
 
-function ImageModal({ imageSrc, imageAlt, onClose }) {
+function ImageModal({ imageSrc, imageAlt, credit, onClose }) {
   const handleBackdropClick = (e) => {
     if (e.target === e.currentTarget) {
       onClose();
@@ -50,6 +51,9 @@ function ImageModal({ imageSrc, imageAlt, onClose }) {
         </div>
         <div className="image-modal-body">
           <img src={imageSrc} alt={imageAlt} className="image-modal-image" />
+        </div>
+        <div className="image-modal-credit">
+          <ImageCredit credit={credit} />
         </div>
       </div>
     </div>
