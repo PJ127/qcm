@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import QuestionBar from "./QuestionBar";
 
@@ -10,7 +10,10 @@ HTMLDialogElement.prototype.close = function () {
   this.open = false;
 };
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const questions = ["Rougeole", "Tétanos", "Grippe"].map((title) => ({
   id: title,
@@ -75,4 +78,42 @@ test("an incomplete message is not sent, and the first error gets the focus", ()
   expect(email.getAttribute("aria-invalid")).toBe("true");
   screen.getByText("Le message est obligatoire");
   expect(window.fetch).not.toHaveBeenCalled();
+});
+
+test("only a click that starts outside closes the form", () => {
+  renderBar();
+  fireEvent.click(screen.getByRole("button", { name: "Contact" }));
+  const dialog = screen.getByRole("dialog");
+
+  // Selecting text and releasing the mouse outside also clicks the dialog.
+  fireEvent.mouseDown(screen.getByLabelText(/Message/));
+  fireEvent.click(dialog);
+  expect(screen.queryByRole("dialog")).toBe(dialog);
+
+  fireEvent.mouseDown(dialog);
+  fireEvent.click(dialog);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("a form opened again after sending stays open", async () => {
+  vi.useFakeTimers();
+  window.fetch = vi.fn(async () => ({ ok: true }));
+  renderBar();
+  const open = () =>
+    fireEvent.click(screen.getByRole("button", { name: "Contact" }));
+  open();
+  fireEvent.change(screen.getByLabelText(/Courriel/), {
+    target: { value: "a@example.org" },
+  });
+  fireEvent.change(screen.getByLabelText(/Message/), {
+    target: { value: "Bonjour" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Envoyer" }));
+  await act(() => vi.advanceTimersByTimeAsync(0));
+  screen.getByText(/envoyé avec succès/);
+
+  fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
+  open();
+  await act(() => vi.advanceTimersByTimeAsync(5000));
+  screen.getByRole("dialog");
 });

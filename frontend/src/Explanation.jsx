@@ -1,13 +1,15 @@
 import DOMPurify from "dompurify";
-import { useMemo, useRef, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import "./Explanation.css";
 import { prepareExplanation } from "./explanationHtml";
 import useIsWide from "./useIsWide";
 import ZoomableImage from "./ZoomableImage";
 
-const Html = ({ html }) => (
+// React writes the HTML again at each render, which would replace the thumbnail that
+// has the focus. `memo` renders it only when the text changes.
+const Html = memo(({ html }) => (
   <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />
-);
+));
 
 function Essential({ html, image, onImageClick }) {
   return (

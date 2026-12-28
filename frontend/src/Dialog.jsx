@@ -5,6 +5,7 @@ import "./Dialog.css";
 // and gives the focus back. It is open as long as it is rendered.
 function Dialog({ label, className = "", onClose, children }) {
   const dialogRef = useRef(null);
+  const pressedOutside = useRef(false);
 
   // A layout effect closes it while it is still in the page, which is what makes
   // the browser give the focus back.
@@ -24,8 +25,14 @@ function Dialog({ label, className = "", onClose, children }) {
       className={`dialog ${className}`}
       aria-label={label}
       onClose={handleClose}
+      onMouseDown={(event) => {
+        pressedOutside.current = event.target === event.currentTarget;
+      }}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        // Selecting text and releasing the mouse outside must not close it.
+        if (pressedOutside.current && event.target === event.currentTarget) {
+          onClose();
+        }
       }}
     >
       <div className="dialog-content">{children}</div>

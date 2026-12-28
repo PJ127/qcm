@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./ContactModal.css";
 import Dialog from "./Dialog";
 
@@ -16,6 +16,10 @@ function ContactModal({ onClose, type }) {
   const [hasFailed, setHasFailed] = useState(false);
   const [attachments, setAttachments] = useState([]);
   const formRef = useRef(null);
+  const closeTimer = useRef(null);
+
+  // Closed by hand after sending: the timer must not close the next form.
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -108,7 +112,7 @@ function ContactModal({ onClose, type }) {
       );
 
       // Reset form after a delay
-      setTimeout(() => {
+      closeTimer.current = setTimeout(() => {
         handleClose();
       }, 3000);
     } catch (error) {

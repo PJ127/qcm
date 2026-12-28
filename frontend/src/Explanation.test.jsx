@@ -56,6 +56,16 @@ test("a phone shows everything in a row", async () => {
   });
 });
 
+test("a thumbnail stays in place when the page is drawn again", async () => {
+  const Explanation = await setWidth(false);
+  const show = () => <Explanation question={question} image={image} />;
+  const { rerender } = render(show());
+  const thumbnail = document.querySelector(".prose img");
+  rerender(show());
+  // Otherwise the focus is lost when the enlarged image closes.
+  expect(document.querySelector(".prose img")).toBe(thumbnail);
+});
+
 test("a missing essential text is announced", async () => {
   const Explanation = await setWidth(true);
   render(
