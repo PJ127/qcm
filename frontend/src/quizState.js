@@ -1,5 +1,5 @@
 // `answers` maps a question id to the index of the chosen answer. The score and
-// the colors of the sidebar are derived from it, so they cannot disagree.
+// the colors of the question bar are derived from it, so they cannot disagree.
 export function isCorrect(question, answers) {
   return question.choices[answers[question.id]]?.correct === true;
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import History from "./History";
 import Question from "./Question";
+import QuestionBar from "./QuestionBar";
 import Result from "./Result";
 import {
   getScore,
@@ -34,8 +34,8 @@ function Quiz({ questions, onImageClick }) {
   };
 
   return (
-    <div>
-      <History
+    <div className="quiz-layout">
+      <QuestionBar
         questions={questions}
         currentIndex={showResult ? -1 : currentIndex}
         getStatus={getStatus}

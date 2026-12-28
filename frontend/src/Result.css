@@ -4,16 +4,7 @@
   align-items: center;
   justify-content: center;
   height: 100vh;
-  padding-left: 250px; /* Make room for left sidebar */
-  transition: padding-left 0.3s ease;
   box-sizing: border-box;
-}
-
-/* When sidebar is hidden on mobile, adjust padding */
-@media (max-width: 768px) {
-  .result-page {
-    padding-left: 0;
-  }
 }
 
 .result-container {
