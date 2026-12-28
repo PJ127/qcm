@@ -32,6 +32,9 @@ export function readQuestions(directory) {
         throw new Error(`${id}: expected exactly one correct choice`);
       }
       const explanation = read("explanation.html");
+      const hasEssential = fs.existsSync(
+        path.join(directory, id, "essential.html")
+      );
       const credits = {};
       for (const image of imagesOf({ ...question, explanation })) {
         if (!images[image]) {
@@ -44,6 +47,7 @@ export function readQuestions(directory) {
         id,
         ...question,
         explanation,
+        essential: hasEssential ? read("essential.html") : null,
         takeaway: read("takeaway.html"),
         credits,
       };
@@ -52,7 +56,7 @@ export function readQuestions(directory) {
 
 // Serves the questions of `directory` as a module. A production build only
 // contains the questions marked `"reviewed": true`. It fails when there is none, or
-// when one of them shows an image that is not cleared.
+// when one of them has no `essential.html` or shows an image that is not cleared.
 export default function questionsPlugin(directory) {
   let isBuild = false;
   return {
@@ -70,6 +74,11 @@ export default function questionsPlugin(directory) {
         questions = questions.filter((question) => question.reviewed === true);
         if (questions.length === 0) {
           this.error("No reviewed question to publish: see README.md");
+        }
+        const incomplete = questions.filter(({ essential }) => !essential);
+        if (incomplete.length > 0) {
+          const ids = incomplete.map(({ id }) => id).join(", ");
+          this.error(`Reviewed questions without essential.html: ${ids}`);
         }
         const images = readImages(directory);
         const blocked = questions

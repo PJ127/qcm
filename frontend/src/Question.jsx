@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import "./Question.css";
 import Explanation from "./Explanation";
-import ImageCredit from "./ImageCredit";
 import Takeaway from "./Takeaway";
+import ZoomableImage from "./ZoomableImage";
 
 const RESULT_MARKS = { right: "✓", wrong: "✕" };
 
@@ -140,21 +140,14 @@ function Question({
         )}
       </div>
       <div className="question-side" ref={sideRef}>
-        <button
-          type="button"
-          className="image-button"
-          onClick={() => onImageClick(image)}
-        >
-          <img src={image.src} alt={image.alt} />
-          <span className="image-button-hint">Agrandir</span>
-        </button>
-        <ImageCredit credit={image.credit} />
-        {validated && (
+        {validated ? (
           <Explanation
-            html={question.explanation}
-            credits={question.credits}
+            question={question}
+            image={image}
             onImageClick={onImageClick}
           />
+        ) : (
+          <ZoomableImage image={image} onImageClick={onImageClick} />
         )}
       </div>
     </main>
