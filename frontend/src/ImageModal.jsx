@@ -1,4 +1,4 @@
-import React from "react";
+import { useEffect } from "react";
 import "./ImageModal.css";
 
 function ImageModal({ imageSrc, imageAlt, onClose }) {
@@ -18,7 +18,7 @@ function ImageModal({ imageSrc, imageAlt, onClose }) {
   };
 
   // Handle escape key press
-  React.useEffect(() => {
+  useEffect(() => {
     const handleEscapeKey = (event) => {
       if (event.key === "Escape") {
         onClose();

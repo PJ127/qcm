@@ -1,11 +1,13 @@
-import React from "react";
+import DOMPurify from "dompurify";
 import "./Takeaway.css";
-import { SafeHTML } from "./utils/htmlUtils.jsx";
 
-function Takeaway({ question }) {
+function Takeaway({ html }) {
   return (
     <div className="takeaway-container">
-      <SafeHTML html={question.takeaway} id="takeaway" />
+      <div
+        id="takeaway"
+        dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }}
+      />
     </div>
   );
 }

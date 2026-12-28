@@ -1,11 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import questions from "virtual:questions";
 import "./index.css";
 import App from "./App.jsx";
-import Quiz from "./Quiz.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
+    <App questions={questions} />
   </StrictMode>
 );

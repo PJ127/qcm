@@ -1,0 +1,21 @@
+{
+  "title": "Sûreté",
+  "reviewed": false,
+  "text": "Pour vérifier l'efficacité d'un vaccin, on doit comparer le groupe des vaccinés avec un groupe de contrôle dit placebo.\nPour vérifier la sûreté de ce vaccin, compare-t-on les effets secondaires avec le groupe placebo ?",
+  "image": "efficiency_and_effectiveness_fr_efficacy-100.jpg",
+  "explanationImage": "morts_grippe_tétravalent.png",
+  "choices": [
+    {
+      "text": "Non, on les comptabilise uniquement dans le groupe vacciné",
+      "correct": false
+    },
+    {
+      "text": "Oui, car le produit placebo est une solution saline inoffensive",
+      "correct": false
+    },
+    {
+      "text": "Oui, bien que le produit placebo soit potentiellement dangereux lui-même (autres vaccins, adjuvants d'aluminium, etc.)",
+      "correct": true
+    }
+  ]
+}

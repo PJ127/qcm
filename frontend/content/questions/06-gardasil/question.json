@@ -1,0 +1,25 @@
+{
+  "title": "Gardasil",
+  "reviewed": false,
+  "text": "Le Virus du Papillome Humain (VPH) est une porte d'entrée pour le cancer du col de l'utérus. Le Gardasil4 s'attaque aux 4 principaux VPH, responsables de 70 % des cancers. Quelle est son efficacité réelle général sur le cancer pour les tranches d'âges 9-15 et 16-26 ans ?",
+  "image": "pub_gardasil.jpg",
+  "explanationImage": "efficacité_gardasil.png",
+  "choices": [
+    {
+      "text": "70 % et 70 %",
+      "correct": false
+    },
+    {
+      "text": "52 % et 44 %",
+      "correct": false
+    },
+    {
+      "text": "Inconnue et 18 %",
+      "correct": true
+    },
+    {
+      "text": "3 % et inconnue",
+      "correct": false
+    }
+  ]
+}

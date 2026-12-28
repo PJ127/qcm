@@ -1,58 +1,62 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
+import History from "./History";
 import Question from "./Question";
 import Result from "./Result";
-import History from "./History";
-import { API_BASE_URL } from "./config";
+import {
+  getScore,
+  isComplete,
+  isCorrect,
+  nextUnanswered,
+} from "./quizState";
 
-function Quiz() {
-  const [questions, setQuestions] = useState([]);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [score, setScore] = useState(0);
-  const [quizEnded, setQuizEnded] = useState(false);
-  const [responses, setResponses] = useState([]);
+function Quiz({ questions, onImageClick }) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [showResult, setShowResult] = useState(false);
+  const question = questions[currentIndex];
 
-  useEffect(() => {
-    fetch(`${API_BASE_URL}/questions/`)
-      .then((response) => response.json())
-      .then((data) => {
-        setQuestions(data);
-        // setCurrentQuestionIndex(data.length - 1);
-      });
-  }, []);
+  const handleSelect = (index) => {
+    setCurrentIndex(index);
+    setShowResult(false);
+  };
 
-  const handleAnswer = (isCorrect) => {
-    if (isCorrect) {
-      setScore(score + 1);
-    }
-
-    const nextQuestionIndex = currentQuestionIndex + 1;
-    if (nextQuestionIndex < questions.length) {
-      setCurrentQuestionIndex(nextQuestionIndex);
+  const handleNext = () => {
+    if (isComplete(questions, answers)) {
+      setShowResult(true);
     } else {
-      setQuizEnded(true);
+      setCurrentIndex(nextUnanswered(questions, answers, currentIndex));
     }
   };
 
-  const handleQuestionSelect = (index) => {
-    setCurrentQuestionIndex(index);
+  const getStatus = (item) => {
+    if (!(item.id in answers)) return "not_answered";
+    return isCorrect(item, answers) ? "correct" : "incorrect";
   };
-
-  if (quizEnded) {
-    return <Result score={score} total={questions.length} />;
-  }
 
   return (
     <div>
       <History
         questions={questions}
-        currentQuestionIndex={currentQuestionIndex}
-        onQuestionSelect={handleQuestionSelect}
+        currentIndex={showResult ? -1 : currentIndex}
+        getStatus={getStatus}
+        onQuestionSelect={handleSelect}
       />
-      {questions.length > 0 && (
+      {showResult ? (
+        <Result
+          score={getScore(questions, answers)}
+          total={questions.length}
+        />
+      ) : (
         <Question
-          question={questions[currentQuestionIndex]}
-          onAnswer={handleAnswer}
-          questionNumber={currentQuestionIndex + 1}
+          key={question.id}
+          question={question}
+          answer={answers[question.id]}
+          onAnswer={(choiceIndex) =>
+            setAnswers({ ...answers, [question.id]: choiceIndex })
+          }
+          onNext={handleNext}
+          onImageClick={onImageClick}
+          questionNumber={currentIndex + 1}
           totalQuestions={questions.length}
         />
       )}

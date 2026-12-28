@@ -1,0 +1,21 @@
+{
+  "title": "Cas d'école",
+  "reviewed": false,
+  "text": "Un article de 2004 montre que l'asthme augmente d'un facteur de risque 10,3 comparé au groupe non vacciné au Diphtérie-Tétanos-Polio-Coqueluche. Quelle est la conclusion de leur étude ?",
+  "image": "Asthme_facteur_risque_14.png",
+  "explanationImage": "Asthme_conclusion.png",
+  "choices": [
+    {
+      "text": "Le vaccin est un facteur largement aggravant la survenue de l'asthme",
+      "correct": false
+    },
+    {
+      "text": "Le vaccin entraîne dans certains cas peu fréquents de l'asthme",
+      "correct": false
+    },
+    {
+      "text": "Le vaccin n'est pas un facteur de risque pour l'asthme",
+      "correct": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "title": "Rougeole",
+  "reviewed": false,
+  "text": "Le vaccin contre la rougeole est arrivé au Royaume-Uni en",
+  "image": "Rougeole_haut_qcm.png",
+  "explanationImage": "Rougeole.png",
+  "choices": [
+    {
+      "text": "1889 (A)",
+      "correct": false
+    },
+    {
+      "text": "1920 (B)",
+      "correct": false
+    },
+    {
+      "text": "1968 (C)",
+      "correct": true
+    },
+    {
+      "text": "1984 (D)",
+      "correct": false
+    }
+  ]
+}

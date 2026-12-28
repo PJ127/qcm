@@ -47,7 +47,16 @@ h1 {
 
 .image-container {
   width: 50vw;
+  min-width: 0;
   margin: 0;
+}
+
+.image-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  text-align: left;
 }
 
 .question-image {

@@ -1,6 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "./ContactModal.css";
-import { API_BASE_URL } from "./config";
 
 function ContactModal({ isOpen, onClose, type }) {
   const [formData, setFormData] = useState({
@@ -77,7 +76,7 @@ function ContactModal({ isOpen, onClose, type }) {
 
     try {
       // Send email via API
-      const response = await fetch(`${API_BASE_URL}/contact/`, {
+      const response = await fetch(`/api/contact/`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -89,7 +88,7 @@ function ContactModal({ isOpen, onClose, type }) {
           raison: formData.raison,
           message: formData.message,
           contact_type: type,
-          attachments: attachments.length > 0 ? attachments : undefined,
+          attachments,
         }),
       });
 
@@ -98,7 +97,7 @@ function ContactModal({ isOpen, onClose, type }) {
       }
 
       setSubmitMessage(
-        "Votre message a été envoyé avec succès ! Vous allez recevoir une copie par email."
+        "Votre message a été envoyé avec succès !"
       );
 
       // Reset form after a delay

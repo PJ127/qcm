@@ -1,54 +1,48 @@
-import React from "react";
+import { useEffect, useRef, useState } from "react";
 import "./Question.css";
 import Explanation from "./Explanation";
 import Takeaway from "./Takeaway";
 
-function Question({ question, onAnswer, questionNumber, totalQuestions }) {
-  const [validated, setValidated] = React.useState(false);
-  const [answerId, setAnswerId] = React.useState(null);
-  const [isCorrect, setIsCorrect] = React.useState(null);
-  const takeawayRef = React.useRef(null);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    if (!validated) {
-      const selectedChoiceObj = question.choices.find((c) => c.id === answerId);
-      setValidated(true);
-      setIsCorrect(selectedChoiceObj.is_correct);
-      setAnswerId(selectedChoiceObj.id);
-    } else if (validated) {
-      onAnswer(isCorrect);
-      question.answer_id = answerId;
-      question.validated = validated;
-      question.is_correct = isCorrect;
-    }
+function Question({
+  question,
+  answer,
+  onAnswer,
+  onNext,
+  onImageClick,
+  questionNumber,
+  totalQuestions,
+}) {
+  const [selected, setSelected] = useState(answer ?? null);
+  const takeawayRef = useRef(null);
+  const validated = answer !== undefined;
+  const isCorrect = validated && question.choices[answer].correct;
+  const image = {
+    src: validated ? question.explanationImage : question.image,
+    alt: validated
+      ? `Illustration de l'explication : ${question.title}`
+      : `Illustration de la question : ${question.title}`,
   };
 
-  // Reset state if question changes
-  React.useEffect(() => {
-    setValidated(question.validated);
-    setIsCorrect(question.is_correct);
-    setAnswerId(question.answer_id);
-    question.is_reached = true;
-  }, [question]);
-
-  // Scroll to takeaway when answer is validated
-  React.useEffect(() => {
-    if (validated && takeawayRef.current) {
-      setTimeout(() => {
-        takeawayRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "end",
-        });
-      }, 100);
+  useEffect(() => {
+    if (validated) {
+      takeawayRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     }
   }, [validated]);
 
-  const validatedClass = validated ? "validated" : "";
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    if (validated) onNext();
+    else onAnswer(selected);
+  };
+
+  const getChoiceClass = (choice, index) => {
+    if (validated && choice.correct) return "radiobutton correct";
+    if (validated && index === answer) return "radiobutton incorrect";
+    return "radiobutton";
+  };
 
   return (
-    <div className="page">
+    <main className="page">
       <h1>{question.title}</h1>
       <div className="quiz-container">
         <div className="question-and-takeaway-container">
@@ -58,35 +52,23 @@ function Question({ question, onAnswer, questionNumber, totalQuestions }) {
             </h2>
             <p className="question-text">{question.text}</p>
             <form className="choices-container" onSubmit={handleSubmit}>
-              {question.choices.map((choice) => {
-                let labelClass = "radiobutton";
-                if (validated) {
-                  if (choice.is_correct) {
-                    labelClass += " correct";
-                  } else if (answerId === choice.id) {
-                    labelClass += " incorrect";
-                  }
-                }
-                return (
-                  <label key={choice.id} className={labelClass}>
-                    <input
-                      type="radio"
-                      name="choice"
-                      value={choice.id}
-                      checked={answerId === choice.id}
-                      onChange={() => setAnswerId(choice.id)}
-                      className="choice-radio"
-                      required={!validated}
-                      disabled={validated}
-                    />
-                    {choice.text}
-                  </label>
-                );
-              })}
+              {question.choices.map((choice, index) => (
+                <label key={index} className={getChoiceClass(choice, index)}>
+                  <input
+                    type="radio"
+                    name="choice"
+                    checked={selected === index}
+                    onChange={() => setSelected(index)}
+                    disabled={validated}
+                  />
+                  {choice.text}
+                </label>
+              ))}
               <div id="answer-and-submit-container">
                 {validated && (
                   <span
                     id="correct-answer"
+                    role="status"
                     className={isCorrect ? "correct" : "incorrect"}
                   >
                     {isCorrect ? "Bonne réponse !" : "Mauvaise réponse !"}
@@ -95,8 +77,8 @@ function Question({ question, onAnswer, questionNumber, totalQuestions }) {
                 <button
                   type="submit"
                   id="choice-button"
-                  className={validatedClass}
-                  disabled={answerId === null && !validated}
+                  className={validated ? "validated" : ""}
+                  disabled={selected === null}
                 >
                   {validated ? "Suivant" : "Valider"}
                 </button>
@@ -104,22 +86,28 @@ function Question({ question, onAnswer, questionNumber, totalQuestions }) {
             </form>
           </div>
           <div ref={takeawayRef}>
-            {validated && <Takeaway question={question} />}
+            {validated && <Takeaway html={question.takeaway} />}
           </div>
         </div>
         <div className="separator"></div>
         <div className="image-container">
-          <img
-            src={
-              validated ? question.image_explanation_url : question.image_url
-            }
-            alt="Question"
-            className="question-image"
-          />
-          {validated && <Explanation question={question} />}
+          <button
+            type="button"
+            className="image-button"
+            title="Agrandir l'image"
+            onClick={() => onImageClick(image)}
+          >
+            <img src={image.src} alt={image.alt} className="question-image" />
+          </button>
+          {validated && (
+            <Explanation
+              html={question.explanation}
+              onImageClick={onImageClick}
+            />
+          )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 

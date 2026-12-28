@@ -1,18 +1,14 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import "./History.css";
 import ContactModal from "./ContactModal";
 
-function History({ questions, currentQuestionIndex, onQuestionSelect }) {
+function History({ questions, currentIndex, getStatus, onQuestionSelect }) {
   const [isVisible, setIsVisible] = useState(true);
   const [showContactModal, setShowContactModal] = useState(false);
   const [contactType, setContactType] = useState("contact"); // "contact" or "contribuer"
 
   const toggleSidebar = () => {
     setIsVisible(!isVisible);
-  };
-
-  const handleQuestionClick = (index) => {
-    onQuestionSelect(index);
   };
 
   const handleContactClick = () => {
@@ -45,27 +41,12 @@ function History({ questions, currentQuestionIndex, onQuestionSelect }) {
           <div className="question-indicators">
             {questions.map((question, index) => (
               <button
-                key={index}
+                key={question.id}
                 className={`question-indicator ${
-                  index === currentQuestionIndex ? "current" : ""
-                } ${
-                  question.answer_id
-                    ? question.is_correct
-                      ? "correct"
-                      : "incorrect"
-                    : "not_answered"
-                }`}
-                onClick={() => handleQuestionClick(index)}
-                disabled={
-                  !question.is_reached &&
-                  index !== currentQuestionIndex &&
-                  false
-                }
-                title={
-                  question.is_reached
-                    ? `Retourner à la question ${index + 1}`
-                    : "Question non encore atteinte"
-                }
+                  index === currentIndex ? "current" : ""
+                } ${getStatus(question)}`}
+                aria-current={index === currentIndex ? "step" : undefined}
+                onClick={() => onQuestionSelect(index)}
               >
                 {question.title}
               </button>
@@ -81,7 +62,7 @@ function History({ questions, currentQuestionIndex, onQuestionSelect }) {
               <img
                 src="/logo-pqv.png"
                 alt="Pourquoi Vacciner"
-                className="logo-image no-display-on-click"
+                className="logo-image"
               />
             </a>
             <button

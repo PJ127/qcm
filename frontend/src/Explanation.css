@@ -22,6 +22,10 @@
   color: #333;
 }
 
+.explanation-html img {
+  cursor: pointer;
+}
+
 .explanation-html p {
   margin: 8px 0;
 }
@@ -112,6 +116,7 @@
   font-weight: 600;
 }
 #sources_list {
+  overflow-wrap: anywhere;
   font-size: 10px;
   color: #333;
 }
