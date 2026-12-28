@@ -1,7 +1,10 @@
 :root {
   --ink: #16183a;
+  --soft: #565a78;
   --line: #c9cbe0;
+  --wash: #eeeefb;
   --blue: #1f1fc4;
+  --accent: #b8009c;
   --correct: #12663a;
   --correct-light: #e0f3e6;
   --incorrect: #a3241b;
@@ -33,11 +36,6 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
 }
 
 button {

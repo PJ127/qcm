@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Question from "./Question";
 import QuestionBar from "./QuestionBar";
 import Result from "./Result";
@@ -14,6 +14,8 @@ function Quiz({ questions, onImageClick }) {
   const [answers, setAnswers] = useState({});
   const [showResult, setShowResult] = useState(false);
   const question = questions[currentIndex];
+
+  useEffect(() => window.scrollTo(0, 0), [currentIndex, showResult]);
 
   const handleSelect = (index) => {
     setCurrentIndex(index);

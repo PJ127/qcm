@@ -1,9 +1,11 @@
-#takeaway {
-  align-items: center;
-  border-radius: 5px;
-  padding: 16px 30px;
-  margin: 16px 0px;
+.takeaway {
+  padding: 20px 30px;
   color: #44a;
   font-weight: 600;
-  justify-content: center;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 1);
+}
+
+.takeaway h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
 }
