@@ -2,14 +2,15 @@ import { useMemo } from "react";
 import "./Explanation.css";
 import { prepareExplanation } from "./explanationHtml";
 
-function Explanation({ html, onImageClick }) {
+function Explanation({ html, credits, onImageClick }) {
   const explanation = useMemo(() => prepareExplanation(html), [html]);
 
   const openImage = (event) => {
     if (event.target.tagName !== "IMG") return;
     if (event.type === "keydown" && !["Enter", " "].includes(event.key)) return;
     event.preventDefault();
-    onImageClick({ src: event.target.src, alt: event.target.alt });
+    const src = event.target.getAttribute("src");
+    onImageClick({ src, alt: event.target.alt, credit: credits[src] });
   };
 
   return (

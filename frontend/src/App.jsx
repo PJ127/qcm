@@ -13,6 +13,7 @@ function App({ questions }) {
         <ImageModal
           imageSrc={openImage.src}
           imageAlt={openImage.alt}
+          credit={openImage.credit}
           onClose={closeImage}
         />
       )}

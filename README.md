@@ -40,7 +40,10 @@ Chaque dossier de `frontend/content/questions/` contient :
 - `explanation.html` : l'explication, dont les liens deviennent des sources numérotées ;
 - `takeaway.html` : le message à retenir.
 
-Les images sont dans `frontend/public/`.
+Les images sont dans `frontend/public/`, et leur source dans
+`frontend/content/images.json`. `"cleared": true` veut dire que l'on a le droit de
+reproduire l'image ; sinon, `"todo"` dit ce qu'il reste à faire. `npm run build`
+échoue si une question relue montre une image sans ce droit.
 
 ## Règle de relecture
 

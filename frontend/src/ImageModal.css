@@ -67,7 +67,13 @@
   justify-content: center;
   align-items: center;
   padding: 20px;
+  min-height: 0;
   overflow: hidden;
+}
+
+.image-modal-credit {
+  padding: 0 20px;
+  text-align: center;
 }
 
 .image-modal-image {
