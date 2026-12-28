@@ -1,0 +1,25 @@
+{
+  "title": "Grippe",
+  "reviewed": false,
+  "text": "Quelle est l'efficacité moyenne du vaccin anti-grippal chez les personnes de plus de 65 ans ?",
+  "image": "vaccin_grippe_marche.png",
+  "explanationImage": "vaccin_grippe_marche.png",
+  "choices": [
+    {
+      "text": "80 %",
+      "correct": false
+    },
+    {
+      "text": "50 %",
+      "correct": false
+    },
+    {
+      "text": "20 %",
+      "correct": false
+    },
+    {
+      "text": "Indéterminé, les preuves manquent",
+      "correct": true
+    }
+  ]
+}

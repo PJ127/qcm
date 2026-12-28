@@ -1,18 +1,41 @@
-import React from "react";
+import { useMemo } from "react";
 import "./Explanation.css";
-import { SafeHTML } from "./utils/htmlUtils.jsx";
+import { prepareExplanation } from "./explanationHtml";
 
-function Explanation({ question }) {
+function Explanation({ html, onImageClick }) {
+  const explanation = useMemo(() => prepareExplanation(html), [html]);
+
+  const openImage = (event) => {
+    if (event.target.tagName !== "IMG") return;
+    if (event.type === "keydown" && !["Enter", " "].includes(event.key)) return;
+    event.preventDefault();
+    onImageClick({ src: event.target.src, alt: event.target.alt });
+  };
+
   return (
-    <div className="e">
-      <div className="explanation-container">
-        <h3>Explication :</h3>
-        <SafeHTML html={question.explanation} className="explanation-html" />
-        <div id="sources">
-          <p id="sources_title">Sources:</p>
-          <ul id="sources_list"></ul>
+    <div className="explanation-container">
+      <h3>Explication :</h3>
+      <div
+        className="explanation-html"
+        onClick={openImage}
+        onKeyDown={openImage}
+        dangerouslySetInnerHTML={{ __html: explanation.html }}
+      />
+      {explanation.sources.length > 0 && (
+        <div>
+          <p id="sources_title">Sources :</p>
+          <ul id="sources_list">
+            {explanation.sources.map((source, index) => (
+              <li key={source.href}>
+                [{index + 1}] {source.label} :{" "}
+                <a href={source.href} target="_blank" rel="noopener noreferrer">
+                  {source.href}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
+      )}
     </div>
   );
 }

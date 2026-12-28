@@ -1,0 +1,17 @@
+{
+  "title": "Mortalité",
+  "reviewed": false,
+  "text": "Dans les pays riches, les bébés qui reçoivent plus de doses durant leur première année de vie ont une mortalité qui a tendance à être : ",
+  "image": "international_immunization_schedule.png",
+  "explanationImage": "vaccine_doses_versus_death_rate.png",
+  "choices": [
+    {
+      "text": "plus faible",
+      "correct": false
+    },
+    {
+      "text": "plus élevée",
+      "correct": true
+    }
+  ]
+}

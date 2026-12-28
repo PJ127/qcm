@@ -1,39 +1,21 @@
-import { useState } from "react";
-import "./App.css";
-import Quiz from "./Quiz";
-import GlobalImageHandler from "./GlobalImageHandler";
-import GlobalLinkHandler from "./GlobalLinkHandler";
+import { useCallback, useState } from "react";
 import ImageModal from "./ImageModal";
+import Quiz from "./Quiz";
 
-function App() {
-  const [showImageModal, setShowImageModal] = useState(false);
-  const [modalImageSrc, setModalImageSrc] = useState("");
-  const [modalImageAlt, setModalImageAlt] = useState("");
-
-  const handleImageClick = (imageSrc, imageAlt) => {
-    setModalImageSrc(imageSrc);
-    setModalImageAlt(imageAlt);
-    setShowImageModal(true);
-  };
-
-  const closeImageModal = () => {
-    setShowImageModal(false);
-  };
+function App({ questions }) {
+  const [openImage, setOpenImage] = useState(null);
+  const closeImage = useCallback(() => setOpenImage(null), []);
 
   return (
     <>
-      <div className="App">
-        <Quiz />
-        <GlobalImageHandler onImageClick={handleImageClick} />
-        <GlobalLinkHandler />
-        {showImageModal && (
-          <ImageModal
-            imageSrc={modalImageSrc}
-            imageAlt={modalImageAlt}
-            onClose={closeImageModal}
-          />
-        )}
-      </div>
+      <Quiz questions={questions} onImageClick={setOpenImage} />
+      {openImage && (
+        <ImageModal
+          imageSrc={openImage.src}
+          imageAlt={openImage.alt}
+          onClose={closeImage}
+        />
+      )}
     </>
   );
 }

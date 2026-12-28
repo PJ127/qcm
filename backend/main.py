@@ -1,79 +1,49 @@
-from fastapi import Depends, FastAPI, HTTPException
-from sqlalchemy.orm import Session
+"""Contact form API. The questions themselves are static files of the frontend."""
 
-# from . import crud, models, schemas
-# from .database import SessionLocal, engine
+import logging
+from typing import Annotated, Literal
 
-from crud import create_question, get_questions, create_response
-from models import Base, Question, Choice, Response
-from schemas import QuestionCreate, Question, ResponseCreate, Response, Contact
-from database import SessionLocal, engine
-import models
-import schemas
-import crud
+from fastapi import FastAPI, HTTPException
+from pydantic import Base64Bytes, BaseModel, EmailStr, Field, StringConstraints
+
 from email_service import send_contact_email
 
-models.Base.metadata.create_all(bind=engine)
+logging.basicConfig(level=logging.INFO)
+
+MAX_ATTACHMENTS_BYTES = 10 * 1024 * 1024
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)]
+Filename = Annotated[
+    str, StringConstraints(min_length=1, max_length=200, pattern=r"^[^\r\n\"/\\]+$")
+]
+Message = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10_000)]
 
 
-from fastapi.middleware.cors import CORSMiddleware
+class Attachment(BaseModel):
+    filename: Filename
+    data: Base64Bytes
+
+
+class Contact(BaseModel):
+    email: EmailStr
+    nom: Name = ""
+    prenom: Name = ""
+    raison: Literal["correction", "question", "courbes", "autre"] = "autre"
+    message: Message
+    contact_type: Literal["contact", "contribuer"] = "contact"
+    attachments: list[Attachment] = Field(default_factory=list, max_length=5)
+
 
 app = FastAPI()
 
-# Configure CORS
-# Note: allow_credentials=True cannot be used with allow_origins=["*"]
-# If you need credentials, specify explicit origins instead of "*"
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Permet toutes les origines
-    allow_credentials=False,  # Changed to False to work with wildcard origins
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],  # Méthodes explicites
-    allow_headers=["*"],  # Permet tous les en-têtes
-    expose_headers=["*"],  # Expose tous les en-têtes
-    max_age=3600,  # Cache les résultats de préflight pendant 1 heure
-)
-
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-
-@app.post("/questions/", response_model=schemas.Question)
-def create_question(question: schemas.QuestionCreate, db: Session = Depends(get_db)):
-    return crud.create_question(db=db, question=question)
-
-
-@app.get("/questions/", response_model=list[schemas.Question])
-def read_questions(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    questions = crud.get_questions(db, skip=skip, limit=limit)
-    return questions
-
-
-@app.post("/responses/", response_model=schemas.Response)
-def create_response(response: schemas.ResponseCreate, db: Session = Depends(get_db)):
-    return crud.create_response(db=db, response=response)
-
 
 @app.post("/contact/")
-async def send_contact(contact: schemas.Contact):
-    """
-    Send a contact email with automatic reply-to and copy to sender.
-    """
-    success = await send_contact_email(
-        sender_email=contact.email,
-        sender_name=contact.nom,
-        sender_prenom=contact.prenom,
-        raison=contact.raison,
-        message=contact.message,
-        contact_type=contact.contact_type,
-        attachments=contact.attachments,
-    )
-    
-    if success:
-        return {"status": "success", "message": "Email sent successfully"}
-    else:
-        raise HTTPException(status_code=500, detail="Failed to send email")
+async def send_contact(contact: Contact):
+    if sum(len(a.data) for a in contact.attachments) > MAX_ATTACHMENTS_BYTES:
+        raise HTTPException(status_code=413, detail="Attachments are too large")
+    try:
+        await send_contact_email(contact)
+    except Exception:
+        logging.exception("Could not send the contact email")
+        raise HTTPException(status_code=502, detail="Failed to send email") from None
+    return {"status": "success"}
