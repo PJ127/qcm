@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Question from "./Question";
 import QuestionBar from "./QuestionBar";
 import Result from "./Result";
@@ -9,7 +9,13 @@ import {
   nextUnanswered,
 } from "./quizState";
 
-function Quiz({ questions, onImageClick }) {
+// Only the development server has the editor: the published site does not hold it.
+const Editor = import.meta.env.DEV
+  ? lazy(() => import("./editor/Editor.jsx"))
+  : null;
+
+function Quiz({ questions: initialQuestions, onImageClick }) {
+  const [questions, setQuestions] = useState(initialQuestions);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [showResult, setShowResult] = useState(false);
@@ -46,6 +52,34 @@ function Quiz({ questions, onImageClick }) {
     return isCorrect(item, answers) ? "correct" : "incorrect";
   };
 
+  const handleEdit = useCallback((id, content) => {
+    setQuestions((current) =>
+      current.map((item) => (item.id === id ? { ...item, ...content } : item))
+    );
+  }, []);
+
+  // The preview shows the explanation, which comes after the answer.
+  const handlePreview = () => {
+    if (question.id in answers) return;
+    const good = question.choices.findIndex((choice) => choice.correct);
+    setAnswers({ ...answers, [question.id]: good });
+  };
+
+  const page = (
+    <Question
+      key={question.id}
+      question={question}
+      answer={answers[question.id]}
+      onAnswer={(choiceIndex) =>
+        setAnswers({ ...answers, [question.id]: choiceIndex })
+      }
+      onNext={handleNext}
+      onImageClick={onImageClick}
+      questionNumber={currentIndex + 1}
+      totalQuestions={questions.length}
+    />
+  );
+
   return (
     <div className="quiz-layout" ref={layoutRef}>
       <QuestionBar
@@ -59,19 +93,21 @@ function Quiz({ questions, onImageClick }) {
           score={getScore(questions, answers)}
           total={questions.length}
         />
+      ) : Editor ? (
+        <Suspense fallback={page}>
+          <Editor
+            question={question}
+            questionNumber={currentIndex + 1}
+            totalQuestions={questions.length}
+            onEdit={handleEdit}
+            onPreview={handlePreview}
+            onImageClick={onImageClick}
+          >
+            {page}
+          </Editor>
+        </Suspense>
       ) : (
-        <Question
-          key={question.id}
-          question={question}
-          answer={answers[question.id]}
-          onAnswer={(choiceIndex) =>
-            setAnswers({ ...answers, [question.id]: choiceIndex })
-          }
-          onNext={handleNext}
-          onImageClick={onImageClick}
-          questionNumber={currentIndex + 1}
-          totalQuestions={questions.length}
-        />
+        page
       )}
     </div>
   );

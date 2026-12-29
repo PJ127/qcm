@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createQuestionsEditor } from "./questionsEditor.js";
 
 const MODULE_ID = "virtual:questions";
 const RESOLVED_ID = "\0" + MODULE_ID;
@@ -92,11 +93,14 @@ export default function questionsPlugin(directory) {
     },
     configureServer(server) {
       const content = path.dirname(directory);
+      const editor = createQuestionsEditor(directory);
+      server.middlewares.use("/__editor", editor.handle);
       server.watcher.add(content);
       server.watcher.on("all", (event, file) => {
         if (!file.startsWith(content)) return;
         const module = server.moduleGraph.getModuleById(RESOLVED_ID);
         if (module) server.moduleGraph.invalidateModule(module);
+        if (editor.hasWritten(file)) return;
         server.ws.send({ type: "full-reload" });
       });
     },

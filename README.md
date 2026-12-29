@@ -34,6 +34,11 @@ cd backend && python -m pytest
 
 ## Modifier une question
 
+Avec `npm run dev`, le bouton « Modifier », en haut de la page, permet de corriger
+les textes sur place. Chaque changement est enregistré dans les fichiers de la
+question et remet `"reviewed": false`. Le site publié ne contient pas cet éditeur. Le
+titre court, les images et le nombre de choix se changent dans les fichiers.
+
 Chaque dossier de `frontend/content/questions/` contient :
 
 - `question.json` : titre, énoncé, images, choix (un seul `"correct": true`) ;
