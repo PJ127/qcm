@@ -29,21 +29,21 @@ export function splitBlocks(html) {
 }
 
 export const joinBlocks = (blocks) =>
-  blocks
-    .map(({ tag, open, inner }) => open + inner + (tag && `</${tag}>`))
-    .join("\n");
+  blocks.map(({ tag, open, inner }) => open + inner + (tag && `</${tag}>`)).join("\n");
+
+// A text may be given as paragraphs or as the inside of a single one.
+export const toBlocks = (html) =>
+  /<(p|h4|blockquote|ul|ol)\b/.test(html) ? splitBlocks(html) : [createBlock("p", html)];
 
 export function plainText(html) {
   const { body } = new DOMParser().parseFromString(html, "text/html");
   return body.textContent.replace(/\s+/g, " ").trim();
 }
 
-export const isBlank = ({ inner }) =>
-  !plainText(inner) && !inner.includes("<img");
+export const isBlank = ({ inner }) => !plainText(inner) && !inner.includes("<img");
 
 // Same rules as `prepareExplanation`, which cuts the page for the reader.
-const isTitle = ({ tag, open }) =>
-  tag === "h4" || open.includes("explanation-question");
+const isTitle = ({ tag, open }) => tag === "h4" || open.includes("explanation-question");
 
 export function toSections(blocks) {
   const intro = [];

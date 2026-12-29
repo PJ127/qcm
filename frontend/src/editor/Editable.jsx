@@ -7,6 +7,12 @@ const pastePlainText = (event) => {
   document.execCommand("insertText", false, text);
 };
 
+const insertLineBreak = (event) => {
+  if (event.key !== "Enter" || event.currentTarget.querySelector("p, li")) return;
+  event.preventDefault();
+  document.execCommand("insertLineBreak");
+};
+
 // A text without any formatting. Once drawn, only the browser changes it: drawing it
 // again would move the caret.
 export function EditableText({ as = "span", label, text, onChange, ...props }) {
@@ -36,6 +42,7 @@ export function EditableHtml({
   html,
   sources,
   onChange,
+  onKeyDown = insertLineBreak,
   ...props
 }) {
   const Tag = as;
@@ -62,6 +69,7 @@ export function EditableHtml({
       data-hint={label}
       data-rich=""
       onPaste={pastePlainText}
+      onKeyDown={onKeyDown}
       onInput={({ currentTarget }) => {
         const value = fromEditable(currentTarget);
         // An empty element shows its hint; the browser leaves a <br> in it.

@@ -19,6 +19,7 @@ function Quiz({ questions: initialQuestions, onImageClick }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [showResult, setShowResult] = useState(false);
+  const [attempt, setAttempt] = useState(0); // Changes when an answer is taken back.
   const question = questions[currentIndex];
 
   const layoutRef = useRef(null);
@@ -58,16 +59,21 @@ function Quiz({ questions: initialQuestions, onImageClick }) {
     );
   }, []);
 
-  // The preview shows the explanation, which comes after the answer.
-  const handlePreview = () => {
-    if (question.id in answers) return;
-    const good = question.choices.findIndex((choice) => choice.correct);
-    setAnswers({ ...answers, [question.id]: good });
+  // Shows the page as it is before or after the answer, without having to answer.
+  const handlePreview = (isAnswered) => {
+    const { [question.id]: answer, ...others } = answers;
+    if (isAnswered) {
+      const good = question.choices.findIndex((choice) => choice.correct);
+      setAnswers({ ...others, [question.id]: answer ?? good });
+    } else {
+      setAnswers(others);
+      setAttempt(attempt + 1);
+    }
   };
 
   const page = (
     <Question
-      key={question.id}
+      key={`${question.id}-${attempt}`}
       question={question}
       answer={answers[question.id]}
       onAnswer={(choiceIndex) =>
@@ -100,6 +106,7 @@ function Quiz({ questions: initialQuestions, onImageClick }) {
             questionNumber={currentIndex + 1}
             totalQuestions={questions.length}
             onEdit={handleEdit}
+            isAnswered={question.id in answers}
             onPreview={handlePreview}
             onImageClick={onImageClick}
           >

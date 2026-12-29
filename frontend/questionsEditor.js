@@ -10,8 +10,7 @@ const HTML_FILES = {
 };
 const FILES = ["question.json", ...Object.values(HTML_FILES)];
 
-const readFile = (file) =>
-  fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+const readFile = (file) => (fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null);
 
 const versionOf = (directory) => {
   const contents = FILES.map((name) => readFile(path.join(directory, name)));
@@ -19,9 +18,7 @@ const versionOf = (directory) => {
 };
 
 export function readContent(directory) {
-  const { text, choices } = JSON.parse(
-    readFile(path.join(directory, "question.json"))
-  );
+  const { text, choices } = JSON.parse(readFile(path.join(directory, "question.json")));
   const content = { text, choices };
   for (const [field, name] of Object.entries(HTML_FILES)) {
     const html = readFile(path.join(directory, name)) ?? "";
@@ -69,10 +66,34 @@ export function changedFiles(directory, content) {
   return keepChanged();
 }
 
-async function readBody(request) {
-  const chunks = [];
-  for await (const chunk of request) chunks.push(chunk);
-  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+// Turns `answer`, which receives the method, the parts of the address and the JSON
+// sent, and returns a status and what to send back, into a handler for the server.
+export function jsonHandler(answer) {
+  const run = async (request) => {
+    const { method, headers } = request;
+    const parts = request.url.split("?")[0].split("/").slice(1).map(decodeURIComponent);
+    if (method === "GET") return answer(method, parts);
+    // A page of another site cannot send this type without asking first, which the
+    // CORS rules of Vite refuse.
+    if (headers["content-type"] !== "application/json") {
+      return [415, { error: "JSON expected" }];
+    }
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    return answer(method, parts, JSON.parse(Buffer.concat(chunks).toString("utf8")));
+  };
+
+  return async (request, response) => {
+    let status, body;
+    try {
+      [status, body] = await run(request);
+    } catch (error) {
+      [status, body] = [500, { error: error.message }];
+    }
+    response.statusCode = status;
+    response.setHeader("Content-Type", "application/json");
+    response.end(JSON.stringify(body));
+  };
 }
 
 // Lets the page read and save the texts of a question. Only the development server
@@ -96,36 +117,19 @@ export function createQuestionsEditor(directory) {
     return [200, { version: versionOf(questionDirectory) }];
   };
 
-  const answer = async (request) => {
-    const id = decodeURIComponent(request.url.split("?")[0].slice(1));
+  const answer = (method, [id], body) => {
     if (!fs.readdirSync(directory).includes(id)) {
       return [404, { error: "unknown question" }];
     }
     const questionDirectory = path.join(directory, id);
-    if (request.method === "GET") return [200, readContent(questionDirectory)];
-    if (request.method !== "PUT") return [405, { error: "GET or PUT" }];
-    // A page of another site cannot send this type without asking first, which the
-    // CORS rules of Vite refuse.
-    if (request.headers["content-type"] !== "application/json") {
-      return [415, { error: "JSON expected" }];
-    }
-    return save(questionDirectory, await readBody(request));
+    if (method === "GET") return [200, readContent(questionDirectory)];
+    if (method === "PUT") return save(questionDirectory, body);
+    return [405, { error: "GET or PUT" }];
   };
 
   return {
-    handle: async (request, response) => {
-      let status, body;
-      try {
-        [status, body] = await answer(request);
-      } catch (error) {
-        [status, body] = [500, { error: error.message }];
-      }
-      response.statusCode = status;
-      response.setHeader("Content-Type", "application/json");
-      response.end(JSON.stringify(body));
-    },
+    handle: jsonHandler(answer),
     // True when `file` is as the page saved it, so that it needs no reload.
-    hasWritten: (file) =>
-      written.has(file) && written.get(file) === readFile(file),
+    hasWritten: (file) => written.has(file) && written.get(file) === readFile(file),
   };
 }

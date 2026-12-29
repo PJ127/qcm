@@ -10,24 +10,38 @@ const STATUS = {
   conflict: "Non enregistré : les fichiers ont été modifiés ailleurs.",
 };
 
-function EditorBar({ isEditing, status, canUndo, onUndo, onRetry, onToggle }) {
+// `end` is left out on a phone.
+const MODES = [
+  { id: "edit", label: "Modifier" },
+  { id: "before", label: "Avant", end: " la réponse" },
+  { id: "after", label: "Après", end: " la réponse" },
+];
+
+function EditorBar({
+  mode,
+  status,
+  canUndo,
+  onUndo,
+  onRetry,
+  onSelectMode,
+  reviewCount,
+  onNextReview,
+}) {
+  const isEditing = mode === "edit";
   return (
     <div className="editor-bar">
       <div className="editor-modes">
-        <button
-          type="button"
-          aria-pressed={isEditing}
-          onClick={isEditing ? undefined : onToggle}
-        >
-          Modifier
-        </button>
-        <button
-          type="button"
-          aria-pressed={!isEditing}
-          onClick={isEditing ? onToggle : undefined}
-        >
-          Aperçu
-        </button>
+        {MODES.map(({ id, label, end }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={id === mode}
+            onClick={() => id !== mode && onSelectMode(id)}
+          >
+            {label}
+            {end && <span className="editor-bar-wide">{end}</span>}
+          </button>
+        ))}
       </div>
       <p role="status">{isEditing && STATUS[status]}</p>
       {status === "error" && (
@@ -43,6 +57,15 @@ function EditorBar({ isEditing, status, canUndo, onUndo, onRetry, onToggle }) {
       {isEditing && (
         <button type="button" disabled={!canUndo} onClick={onUndo}>
           Annuler
+        </button>
+      )}
+      {reviewCount > 0 && (
+        <button type="button" onClick={onNextReview}>
+          <span className="editor-bar-wide">Remarque suivante </span>
+          <span aria-hidden="true" className="editor-bar-narrow">
+            ↓{" "}
+          </span>
+          ({reviewCount})
         </button>
       )}
     </div>

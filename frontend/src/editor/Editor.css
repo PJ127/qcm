@@ -68,8 +68,12 @@ body:has(.editor-bar) {
   border-radius: 8px 0 0 8px;
 }
 
-.editor-modes button:last-child {
+.editor-modes button:not(:first-child) {
   border-left: none;
+  border-radius: 0;
+}
+
+.editor-modes button:last-child {
   border-radius: 0 8px 8px 0;
 }
 
@@ -216,7 +220,7 @@ body:has(.editor-bar) {
   font-weight: 600;
 }
 
-.editor-source-form input {
+.editor-source-form :is(input, textarea) {
   display: block;
   width: 100%;
   margin-top: 4px;
@@ -241,7 +245,158 @@ body:has(.editor-bar) {
   margin-top: 20px;
 }
 
+.editor-toolbar .editor-ask {
+  background-color: var(--accent);
+  font-weight: 700;
+}
+
+.editor-ask-below {
+  min-height: 36px;
+  margin-top: 8px;
+  padding: 2px 0;
+  background: none;
+  color: var(--accent);
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.editor-count {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background-color: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.editor .editor-warning {
+  margin: -6px 0 12px;
+  color: #7a4a00;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.editor-warning::before {
+  content: "△ ";
+}
+
+.editor-review {
+  margin: 8px 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: #fff;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.editor-review p {
+  margin: 0 0 8px;
+}
+
+.editor-verdict {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.editor-review[data-verdict="Exact"] .editor-verdict {
+  color: var(--correct);
+}
+
+.editor-proposal {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: var(--correct-light);
+}
+
+.editor-proposal > strong {
+  color: var(--correct);
+  font-size: 14px;
+}
+
+.editor-proposal :is(p, ul) {
+  margin: 4px 0;
+}
+
+/* A source follows the last word without a space. */
+.editor-proposal a::before {
+  content: " [";
+}
+
+.editor-proposal a::after {
+  content: "]";
+}
+
+.editor-review .editor-actions {
+  margin-top: 10px;
+}
+
+.editor-review button {
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 1px solid var(--control);
+  background-color: #fff;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.editor-review .editor-accept {
+  border-color: var(--correct);
+  background-color: var(--correct);
+  color: #fff;
+  font-weight: 700;
+}
+
+.editor-decision {
+  margin: 0 0 14px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.editor-decision button {
+  min-height: 36px;
+  padding: 2px 8px;
+  background: none;
+  color: var(--blue);
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.editor-review .editor-waiting {
+  margin: 0;
+  color: var(--soft);
+}
+
+.editor-bar-narrow {
+  display: none;
+}
+
 @media (max-width: 999px) {
+  .editor-bar {
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .editor-bar button {
+    padding: 4px 10px;
+  }
+
+  .editor-bar-wide {
+    display: none;
+  }
+
+  .editor-bar-narrow {
+    display: inline;
+  }
+
   .editor .explanation-tabs {
     position: static;
     margin-top: 0;

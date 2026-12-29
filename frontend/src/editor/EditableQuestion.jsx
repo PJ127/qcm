@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { Sources } from "../Explanation";
 import { prepareExplanation } from "../explanationHtml";
 import ZoomableImage from "../ZoomableImage";
@@ -9,7 +9,9 @@ import {
   joinBlocks,
   mapLists,
   plainText,
+  toBlocks,
 } from "./blocks";
+import { findWarnings } from "./checks";
 import { EditableHtml, EditableText } from "./Editable";
 import {
   createSource,
@@ -19,8 +21,11 @@ import {
   setSource,
   SOURCE_CLASS,
 } from "./inlineHtml";
+import Review from "./Review";
+import ReviewDialog from "./ReviewDialog";
 import SourceDialog from "./SourceDialog";
 import Toolbar from "./Toolbar";
+import { isOpen } from "./useReviews";
 
 const TABS = ["L'essentiel", "Explication en détails", "Sources"];
 
@@ -36,8 +41,7 @@ const moveCaretToEnd = (element) => {
   selection.collapseToEnd();
 };
 
-const notifyInput = (element) =>
-  element.dispatchEvent(new InputEvent("input", { bubbles: true }));
+const notifyInput = (element) => element.dispatchEvent(new InputEvent("input", { bubbles: true }));
 
 // The page of a question where each text can be changed in place.
 function EditableQuestion({
@@ -45,7 +49,9 @@ function EditableQuestion({
   questionNumber,
   totalQuestions,
   edition,
+  reviewing,
   onImageClick,
+  ref,
 }) {
   const { content, revision, change } = edition;
   const { explanation } = content;
@@ -55,8 +61,10 @@ function EditableQuestion({
   );
   const [target, setTarget] = useState(null); // The formatted text that has the focus.
   const [sourceDialog, setSourceDialog] = useState(null);
+  const [reviewDialog, setReviewDialog] = useState(null);
   const pageRef = useRef(null);
   const focusRef = useRef(null); // What to focus once it is drawn.
+  const shownReviewRef = useRef({ id: null, isDrawn: true });
 
   useLayoutEffect(() => {
     if (!focusRef.current) return;
@@ -67,6 +75,15 @@ function EditableQuestion({
     else element?.focus();
   });
 
+  useLayoutEffect(() => {
+    const { id, isDrawn } = shownReviewRef.current;
+    if (isDrawn) return;
+    shownReviewRef.current.isDrawn = true;
+    const element = document.getElementById(`review-${id}`);
+    element?.scrollIntoView?.({ block: "center" });
+    element?.focus({ preventScroll: true });
+  });
+
   const { sources } = prepareExplanation(joinBlocks(fromSections(explanation)));
   const src = question.explanationImage;
   const credit = question.credits[src];
@@ -74,36 +91,37 @@ function EditableQuestion({
   const isTakeaway = ({ tag, inner }) =>
     tag === "blockquote" && plainText(inner) === plainText(content.takeaway);
 
-  const changeTakeaway = (takeaway) =>
-    change((current) => {
-      // The explanation may repeat the takeaway in a quote that the page never
-      // shows. It would appear as soon as the two differ.
-      const copy = plainText(current.takeaway);
-      return {
-        ...current,
-        takeaway,
-        explanation: mapLists(current.explanation, (list) =>
-          list.filter(
-            ({ tag, inner }) => tag !== "blockquote" || plainText(inner) !== copy
-          )
-        ),
-      };
-    }, "takeaway");
+  const changeTakeaway = (takeaway, isRedrawn) =>
+    change(
+      (current) => {
+        // The explanation may repeat the takeaway in a quote that the page never
+        // shows. It would appear as soon as the two differ.
+        const copy = plainText(current.takeaway);
+        return {
+          ...current,
+          takeaway,
+          explanation: mapLists(current.explanation, (list) =>
+            list.filter(({ tag, inner }) => tag !== "blockquote" || plainText(inner) !== copy)
+          ),
+        };
+      },
+      isRedrawn ? null : "takeaway",
+      isRedrawn
+    );
 
   // Changes the paragraph `id`, wherever it is, into `blocks`.
-  const replaceBlock = (id, blocks, group) =>
+  const replaceBlock = (id, blocks, group, isRedrawn) =>
     change(
       (current) => ({
         ...current,
         essential: replaceIn(current.essential, id, ...blocks),
-        explanation: mapLists(current.explanation, (list) =>
-          replaceIn(list, id, ...blocks)
-        ),
+        explanation: mapLists(current.explanation, (list) => replaceIn(list, id, ...blocks)),
       }),
-      group
+      group,
+      isRedrawn
     );
 
-  const changeSections = (update, group) =>
+  const changeSections = (update, group, isRedrawn) =>
     change(
       (current) => ({
         ...current,
@@ -112,7 +130,18 @@ function EditableQuestion({
           sections: update(current.explanation.sections),
         },
       }),
-      group
+      group,
+      isRedrawn
+    );
+
+  const changeTitle = (title, inner, group, isRedrawn) =>
+    changeSections(
+      (sections) =>
+        sections.map((section) =>
+          section.title.id === title.id ? { ...section, title: { ...title, inner } } : section
+        ),
+      group,
+      isRedrawn
     );
 
   const toggleSection = (id) => {
@@ -181,45 +210,147 @@ function EditableQuestion({
     setSourceDialog(null);
   };
 
-  const renderBlocks = (list, hasSources = true) =>
+  const { reviews, isListening, ask, decide } = reviewing;
+
+  const findBlock = (id) =>
+    [...content.essential, ...fromSections(explanation)].find((block) => block.id === id) ?? null;
+
+  const acceptProposal = (review) => {
+    const { proposal } = review.answer;
+    if (review.target === "text" || review.target === "choices") {
+      change((current) => ({ ...current, [review.target]: proposal }), null, true);
+    } else if (review.target === "takeaway") {
+      changeTakeaway(proposal, true);
+    } else if (review.target === "essential") {
+      const essential = toBlocks(proposal);
+      change((current) => ({ ...current, essential }), null, true);
+    } else {
+      const block = findBlock(review.blockId);
+      const section = explanation.sections.find(({ title }) => title === block);
+      if (section) changeTitle(block, proposal, null, true);
+      else {
+        // The first paragraph takes the place of the old one, with its reviews.
+        const [first, ...others] = toBlocks(proposal);
+        const blocks = [{ ...first, id: block.id }, ...others];
+        replaceBlock(block.id, blocks, null, true);
+      }
+    }
+    decide(review.id, "accepted");
+  };
+
+  const readTarget = (name, blockId) => {
+    if (name === "choices") return JSON.stringify(content.choices);
+    if (name === "essential") return joinBlocks(content.essential);
+    if (name === "block") return findBlock(blockId).inner;
+    return content[name];
+  };
+
+  const openReviewDialog = (name, blockId, replyTo) =>
+    setReviewDialog({ target: name, blockId, replyTo });
+
+  const submitReview = (comment) => {
+    const { target: name, blockId } = reviewDialog;
+    return ask({ ...reviewDialog, comment, html: readTarget(name, blockId) });
+  };
+
+  const renderReview = (review, isLost = false) => (
+    <Review
+      key={review.id}
+      review={review}
+      isListening={isListening}
+      onAccept={isLost ? undefined : () => acceptProposal(review)}
+      onDecide={(decision) => decide(review.id, decision)}
+      onReply={
+        isLost ? undefined : () => openReviewDialog(review.target, review.blockId, review.id)
+      }
+    />
+  );
+  const renderReviews = (name, blockId) =>
+    reviews
+      .filter((review) => review.target === name && review.blockId === blockId)
+      .map((review) => renderReview(review));
+
+  // Their paragraph was removed, or written again outside the editor.
+  const lostReviews = reviews.filter((review) => review.blockId === null && !review.decision);
+
+  // In the order of the page.
+  const blockIds = fromSections(explanation).map(({ id }) => id);
+  const openReviews = [
+    ...["text", "choices", "takeaway", "essential"].flatMap((name) =>
+      reviews.filter(({ target: reviewed }) => reviewed === name)
+    ),
+    ...lostReviews,
+    ...blockIds.flatMap((id) => reviews.filter(({ blockId }) => blockId === id)),
+  ].filter(isOpen);
+  const counts = [
+    openReviews.filter(({ target: name }) => name === "essential").length,
+    openReviews.filter(({ target: name }) => name === "block").length,
+  ];
+
+  useImperativeHandle(ref, () => ({
+    showNextReview: () => {
+      const last = openReviews.findIndex(({ id }) => id === shownReviewRef.current.id);
+      const review = openReviews[(last + 1) % openReviews.length];
+      shownReviewRef.current = { id: review.id, isDrawn: false };
+      if (review.target === "essential") setOpenTab(0);
+      if (review.target === "block") setOpenTab(1);
+      const section = explanation.sections.find(({ blocks }) =>
+        blocks.some(({ id }) => id === review.blockId)
+      );
+      // A new set draws the page again, even when nothing else changes.
+      setClosedIds((ids) => new Set([...ids].filter((id) => id !== section?.title.id)));
+    },
+  }));
+
+  const renderBlocks = (list, name = "block") =>
     list
       .filter((block) => (block.inner === "" || !isBlank(block)) && !isTakeaway(block))
       .map((block) => (
-        <EditableHtml
-          key={`${block.id}-${block.tag}-${revision}`}
-          as={block.tag || "p"}
-          data-block={block.id}
-          data-sources={hasSources || undefined}
-          label="Paragraphe"
-          html={block.inner}
-          sources={sources}
-          onChange={(inner) =>
-            replaceBlock(block.id, [{ ...block, inner }], block.id)
-          }
-          onKeyDown={(event) => handleBlockKey(event, block, list)}
-        />
+        <Fragment key={block.id}>
+          <EditableHtml
+            key={`${block.tag}-${revision}`}
+            as={block.tag || "p"}
+            data-block={block.id}
+            data-target={name}
+            data-sources={name === "block" || undefined}
+            label="Paragraphe"
+            html={block.inner}
+            sources={sources}
+            onChange={(inner) => replaceBlock(block.id, [{ ...block, inner }], block.id)}
+            onKeyDown={(event) => handleBlockKey(event, block, list)}
+          />
+          {name === "block" && (
+            <>
+              {findWarnings(block.inner).map((warning) => (
+                <p key={warning} className="editor-warning">
+                  {warning}
+                </p>
+              ))}
+              {renderReviews("block", block.id)}
+            </>
+          )}
+        </Fragment>
       ));
 
-  const findBlock = (id) =>
-    [...content.essential, ...fromSections(explanation)].find(
-      (block) => block.id === id
-    ) ?? null;
   const targetBlock = target && findBlock(target.dataset.block);
-  const canQuote =
-    targetBlock?.tag === "p" || targetBlock?.tag === "blockquote";
+  const canQuote = targetBlock?.tag === "p" || targetBlock?.tag === "blockquote";
 
   const essentialTab = (
     <>
-      <div className="prose">{renderBlocks(content.essential, false)}</div>
-      <ZoomableImage
-        image={{ src, credit, alt: credit.alt }}
-        onImageClick={onImageClick}
-      />
+      <div className="prose">{renderBlocks(content.essential, "essential")}</div>
+      {renderReviews("essential")}
+      <ZoomableImage image={{ src, credit, alt: credit.alt }} onImageClick={onImageClick} />
     </>
   );
 
   const explanationTab = (
     <>
+      {lostReviews.length > 0 && (
+        <section aria-label="Remarques sans texte">
+          <p>Ces remarques portent sur un texte supprimé ou réécrit :</p>
+          {lostReviews.map((review) => renderReview(review, true))}
+        </section>
+      )}
       <div className="prose">{renderBlocks(explanation.intro)}</div>
       {explanation.sections.map(({ title, blocks }, index) => {
         const isOpen = !closedIds.has(title.id);
@@ -239,24 +370,13 @@ function EditableQuestion({
                 key={revision}
                 as="h3"
                 data-block={title.id}
+                data-target="block"
                 data-sources
                 label="Titre de la section"
                 html={title.inner}
                 sources={sources}
-                onChange={(inner) =>
-                  changeSections(
-                    (sections) =>
-                      sections.map((section) =>
-                        section.title.id === title.id
-                          ? { ...section, title: { ...title, inner } }
-                          : section
-                      ),
-                    title.id
-                  )
-                }
-                onKeyDown={(event) =>
-                  event.key === "Enter" && event.preventDefault()
-                }
+                onChange={(inner) => changeTitle(title, inner, title.id)}
+                onKeyDown={(event) => event.key === "Enter" && event.preventDefault()}
               />
               <button
                 type="button"
@@ -285,6 +405,7 @@ function EditableQuestion({
                 Supprimer
               </button>
             </div>
+            {renderReviews("block", title.id)}
             {isOpen && <div className="prose">{renderBlocks(blocks)}</div>}
           </section>
         );
@@ -294,6 +415,12 @@ function EditableQuestion({
       </button>
       <div className="prose">{renderBlocks(explanation.further)}</div>
     </>
+  );
+
+  const renderAskButton = (name, label) => (
+    <button type="button" className="editor-ask-below" onClick={() => openReviewDialog(name)}>
+      {label}
+    </button>
   );
 
   const handleFocus = (event) => {
@@ -324,19 +451,15 @@ function EditableQuestion({
             as="h1"
             label="Énoncé"
             text={content.text}
-            onChange={(text) =>
-              change((current) => ({ ...current, text }), "text")
-            }
+            onChange={(text) => change((current) => ({ ...current, text }), "text")}
           />
+          {renderAskButton("text", "Faire vérifier l'énoncé")}
+          {renderReviews("text")}
         </div>
         <div className="question-answer">
           <div className="choices" role="group" aria-label="Choix">
             {content.choices.map((choice, index) => (
-              <div
-                key={index}
-                className="choice"
-                data-result={choice.correct ? "right" : "other"}
-              >
+              <div key={index} className="choice" data-result={choice.correct ? "right" : "other"}>
                 <EditableText
                   key={revision}
                   className="choice-text"
@@ -374,15 +497,19 @@ function EditableQuestion({
               </div>
             ))}
           </div>
+          {renderAskButton("choices", "Faire vérifier les choix")}
+          {renderReviews("choices")}
           <aside className="takeaway editor-takeaway">
             <h2>À retenir, selon l'auteur</h2>
             <EditableHtml
               key={revision}
+              data-target="takeaway"
               label="Message à retenir"
               html={content.takeaway}
-              onChange={changeTakeaway}
+              onChange={(html) => changeTakeaway(html)}
             />
           </aside>
+          {renderReviews("takeaway")}
         </div>
       </div>
       <div className="question-side">
@@ -397,6 +524,7 @@ function EditableQuestion({
                 onClick={() => setOpenTab(index)}
               >
                 {title}
+                {counts[index] > 0 && <span className="editor-count"> {counts[index]}</span>}
               </button>
             ))}
           </div>
@@ -411,9 +539,18 @@ function EditableQuestion({
         <Toolbar
           target={target}
           onQuote={canQuote ? () => toggleQuote(targetBlock) : undefined}
-          onSource={
-            target.dataset.sources ? () => openSourceDialog(target) : undefined
-          }
+          onSource={target.dataset.sources ? () => openSourceDialog(target) : undefined}
+          onAsk={() => {
+            const { target: name, block } = target.dataset;
+            openReviewDialog(name, name === "block" ? block : undefined);
+          }}
+        />
+      )}
+      {reviewDialog && (
+        <ReviewDialog
+          isReply={Boolean(reviewDialog.replyTo)}
+          onSubmit={submitReview}
+          onClose={() => setReviewDialog(null)}
         />
       )}
       {sourceDialog && (

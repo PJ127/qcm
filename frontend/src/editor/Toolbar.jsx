@@ -9,17 +9,14 @@ const format = (command) => {
 };
 
 // Floats above the text that has the focus.
-function Toolbar({ target, onQuote, onSource }) {
+function Toolbar({ target, onQuote, onSource, onAsk }) {
   const ref = useRef(null);
 
   useLayoutEffect(() => {
     const place = () => {
       const toolbar = ref.current;
       const box = target.getBoundingClientRect();
-      const left = Math.min(
-        box.left,
-        window.innerWidth - toolbar.offsetWidth - MARGIN
-      );
+      const left = Math.min(box.left, window.innerWidth - toolbar.offsetWidth - MARGIN);
       const top = box.top - toolbar.offsetHeight - MARGIN;
       toolbar.style.left = `${Math.max(MARGIN, left)}px`;
       toolbar.style.top = `${Math.max(BAR_HEIGHT + 4, top)}px`;
@@ -60,6 +57,9 @@ function Toolbar({ target, onQuote, onSource }) {
           Source
         </button>
       )}
+      <button type="button" className="editor-ask" onClick={onAsk}>
+        Faire vérifier
+      </button>
     </div>
   );
 }

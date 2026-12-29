@@ -1,11 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import EditableQuestion from "./EditableQuestion";
 import EditorBar from "./EditorBar";
 import useContent from "./useContent";
+import useReviews, { isOpen } from "./useReviews";
 
-function EditedQuestion({ question, onEdit, onPreview, ...props }) {
+function EditedQuestion({ question, onEdit, onSelectMode, ...props }) {
   const edition = useContent(question.id, onEdit);
   const { content, status, canUndo, undo, retry } = edition;
+  const reviewing = useReviews(question.id, content);
+  const pageRef = useRef(null);
   const isSaved = ["loading", "saved", "unavailable"].includes(status);
 
   useEffect(() => {
@@ -18,39 +21,44 @@ function EditedQuestion({ question, onEdit, onPreview, ...props }) {
   return (
     <>
       <EditorBar
-        isEditing
+        mode="edit"
+        onSelectMode={onSelectMode}
         status={status}
         canUndo={canUndo}
         onUndo={undo}
         onRetry={retry}
-        onToggle={onPreview}
+        reviewCount={content ? reviewing.reviews.filter(isOpen).length : 0}
+        onNextReview={() => pageRef.current.showNextReview()}
       />
       {content && (
-        <EditableQuestion question={question} edition={edition} {...props} />
+        <EditableQuestion
+          ref={pageRef}
+          question={question}
+          edition={edition}
+          reviewing={reviewing}
+          {...props}
+        />
       )}
     </>
   );
 }
 
-// Adds the "Modifier" bar to a question. Its children are the page of the reader.
-function Editor({ children, onPreview, ...props }) {
+// Adds a bar to a question, to edit it or to see it before or after the answer. Its
+// children are the page of the reader.
+function Editor({ children, isAnswered, onPreview, ...props }) {
   const [isEditing, setIsEditing] = useState(false);
 
+  const selectMode = (mode) => {
+    setIsEditing(mode === "edit");
+    if (mode !== "edit") onPreview(mode === "after");
+  };
+
   if (isEditing) {
-    return (
-      <EditedQuestion
-        key={props.question.id}
-        onPreview={() => {
-          onPreview();
-          setIsEditing(false);
-        }}
-        {...props}
-      />
-    );
+    return <EditedQuestion key={props.question.id} onSelectMode={selectMode} {...props} />;
   }
   return (
     <>
-      <EditorBar isEditing={false} onToggle={() => setIsEditing(true)} />
+      <EditorBar mode={isAnswered ? "after" : "before"} onSelectMode={selectMode} />
       {children}
     </>
   );

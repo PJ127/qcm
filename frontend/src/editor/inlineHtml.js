@@ -1,9 +1,7 @@
 import DOMPurify from "dompurify";
 
 const RENAMED = { B: "strong", I: "em" };
-const KEPT = new Set(
-  ["A", "BR", "EM", "IMG", "LI", "OL", "P", "STRONG", "SUB", "SUP", "UL"]
-);
+const KEPT = new Set(["A", "BR", "EM", "IMG", "LI", "OL", "P", "STRONG", "SUB", "SUP", "UL"]);
 
 export const SOURCE_CLASS = "editor-source";
 
@@ -65,6 +63,10 @@ export function fromEditable(element) {
       renamed.append(...child.childNodes);
       child.replaceWith(renamed);
     } else child.replaceWith(...child.childNodes);
+  }
+  // In a paragraph, the browser writes a line break as it is.
+  if (!copy.matches("ul, ol") && !copy.querySelector("p, li")) {
+    copy.innerHTML = copy.innerHTML.trimEnd().replaceAll("\n", "<br>");
   }
   if (!copy.textContent.trim() && !copy.querySelector("img")) return "";
   return copy.innerHTML.replace(/(<br>)+$/, "");

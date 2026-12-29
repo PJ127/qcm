@@ -1,15 +1,8 @@
+import { request } from "./request";
+
 const addressOf = (id) => `/__editor/${encodeURIComponent(id)}`;
 
 let lastSave = Promise.resolve();
-
-async function request(url, options) {
-  const response = await fetch(url, options);
-  const body = await response.json();
-  if (!response.ok) {
-    throw Object.assign(new Error(body.error), { status: response.status });
-  }
-  return body;
-}
 
 export async function loadContent(id) {
   // The question may be opened again while its last change is on its way.
@@ -31,9 +24,7 @@ export function createSaver({ id, version, onStatus, delay = 600 }) {
       waiting = null;
       onStatus("saving");
       try {
-        const body = JSON.stringify({ ...content, version });
-        const headers = { "Content-Type": "application/json" };
-        const saved = await request(addressOf(id), { method: "PUT", headers, body });
+        const saved = await request(addressOf(id), "PUT", { ...content, version });
         version = saved.version;
         onStatus(waiting ? "unsaved" : "saved");
       } catch (error) {

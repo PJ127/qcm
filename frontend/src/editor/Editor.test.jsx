@@ -22,13 +22,32 @@ const question = {
   credits: { "a.png": { source: "A", alt: "" } },
 };
 
-let saved;
+let saved, reviews, sent;
 beforeEach(async () => {
   HTMLDialogElement.prototype.showModal = vi.fn();
   HTMLDialogElement.prototype.close = vi.fn();
   window.scrollTo = vi.fn();
   saved = [];
+  sent = [];
+  const answer = { verdict: "Faux", message: "Non.", sources: [] };
+  const review = { target: "block", anchor: "Texte 1", comment: "" };
+  reviews = [
+    { ...review, id: "r1", answer: { ...answer, proposal: "<p>Vrai 1</p>\n<p>Vrai 2</p>" } },
+    { ...review, id: "r2", anchor: "Texte disparu", answer },
+    { ...review, id: "r3", target: "text", anchor: "", answer },
+  ];
   vi.stubGlobal("fetch", async (url, options) => {
+    if (url.startsWith("/__reviews")) {
+      if (!options) return Response.json({ reviews, isListening: false });
+      const body = JSON.parse(options.body);
+      sent.push([options.method, url, body]);
+      if (options.method === "POST") reviews = [...reviews, { ...body, id: "new" }];
+      else {
+        const id = url.split("/").at(-1);
+        reviews = reviews.map((item) => (item.id === id ? { ...item, ...body } : item));
+      }
+      return Response.json({ id: "new" });
+    }
     if (options) saved.push(JSON.parse(options.body));
     return Response.json(options ? { version: "2" } : { ...texts, version: "1" });
   });
@@ -59,7 +78,7 @@ test("opening a question saves nothing", async () => {
 test("a change is saved, and the reader's page shows it", async () => {
   type(box("Énoncé"), "Nouvel énoncé");
   fireEvent.click(screen.getAllByRole("radio")[0]);
-  fireEvent.click(screen.getByRole("button", { name: "Aperçu" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Après/ }));
   screen.getByRole("heading", { name: "Nouvel énoncé" });
   screen.getByText("Votre réponse, juste");
   const content = await lastSave();
@@ -77,9 +96,11 @@ test("a new takeaway drops its old copy in the explanation", async () => {
 });
 
 test("sections can be moved, removed and restored", async () => {
-  fireEvent.click(screen.getByRole("tab", { name: "Explication en détails" }));
+  fireEvent.click(screen.getByRole("tab", { name: /Explication en détails/ }));
   const titles = () =>
-    screen.getAllByRole("textbox", { name: "Titre de la section" }).map((title) => title.textContent);
+    screen
+      .getAllByRole("textbox", { name: "Titre de la section" })
+      .map((title) => title.textContent);
   fireEvent.click(screen.getAllByRole("button", { name: "Descendre la section" })[0]);
   expect(titles()).toEqual(["Deux", "Un"]);
   fireEvent.click(screen.getAllByRole("button", { name: "Supprimer" })[0]);
@@ -97,4 +118,56 @@ test("the letters typed in one text are undone together", () => {
   fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
   expect(box("Énoncé").textContent).toBe("Énoncé");
   expect(screen.getByRole("button", { name: "Annuler" }).disabled).toBe(true);
+});
+
+test("a proposal replaces its paragraph, and can be undone", async () => {
+  fireEvent.click(await screen.findByRole("button", { name: /Remarque suivante/ }));
+  screen.getByRole("region", { name: "Remarque de Claude : Faux" });
+  fireEvent.click(screen.getByRole("tab", { name: /Explication en détails/ }));
+  screen.getByText("Ces remarques portent sur un texte supprimé ou réécrit :");
+  fireEvent.click(screen.getByRole("button", { name: "Accepter" }));
+  expect((await lastSave()).explanation).toContain(
+    "<h4>Un</h4>\n<p>Vrai 1</p>\n<p>Vrai 2</p>\n<h4>Deux</h4>"
+  );
+  await screen.findByText("✓ Proposition acceptée");
+  expect(sent[0]).toEqual(["PATCH", "/__reviews/01-a/r1", { decision: "accepted" }]);
+  fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
+  expect(screen.getAllByRole("textbox", { name: "Paragraphe" })[1].textContent).toBe("Texte 1");
+});
+
+test("a text is sent to Claude with a question", async () => {
+  fireEvent.click(screen.getByRole("button", { name: "Faire vérifier l'énoncé" }));
+  fireEvent.change(screen.getByLabelText("Votre question (facultatif)", { exact: false }), {
+    target: { value: "Est-ce clair ?" },
+  });
+  fireEvent.submit(document.querySelector("form"));
+  await screen.findByText(/aucune session Claude Code/);
+  expect(sent[0]).toEqual([
+    "POST",
+    "/__reviews/01-a",
+    { target: "text", anchor: "", html: "Énoncé", comment: "Est-ce clair ?" },
+  ]);
+});
+
+test("a review follows its paragraph while it is edited", async () => {
+  fireEvent.click(await screen.findByRole("tab", { name: /Explication en détails\s*2/ }));
+  type(screen.getAllByRole("textbox", { name: "Paragraphe" })[1], "Autre texte");
+  screen.getByRole("button", { name: "Accepter" });
+  await waitFor(
+    () => expect(sent).toEqual([["PATCH", "/__reviews/01-a/r1", { anchor: "Autre texte" }]]),
+    { timeout: 2000 }
+  );
+});
+
+test("the page can be seen again as before the answer", () => {
+  fireEvent.click(screen.getByRole("button", { name: /^Après/ }));
+  screen.getByText("Votre réponse, juste");
+  fireEvent.click(screen.getByRole("button", { name: /^Avant/ }));
+  expect(screen.queryByText("Votre réponse, juste")).toBeNull();
+  expect(screen.getAllByRole("radio").some(({ checked }) => checked)).toBe(false);
+  fireEvent.click(screen.getByLabelText("1920"));
+  fireEvent.click(screen.getByRole("button", { name: "Valider" }));
+  screen.getByText("Mauvaise réponse");
+  const after = screen.getByRole("button", { name: /^Après/ });
+  expect(after.getAttribute("aria-pressed")).toBe("true");
 });

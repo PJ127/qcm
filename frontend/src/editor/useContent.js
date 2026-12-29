@@ -60,17 +60,16 @@ export default function useContent(id, onEdit) {
   }, [content, id, onEdit]);
 
   // Changes of the same group, such as the letters typed in one text, are undone
-  // together.
-  const change = useCallback((update, group = null) => {
+  // together. `isRedrawn` is for a change that does not come from the text itself.
+  const change = useCallback((update, group = null, isRedrawn = false) => {
     setEdition((current) => {
       const isSameGroup = group !== null && group === current.group;
       return {
         ...current,
         content: update(current.content),
         group,
-        past: isSameGroup
-          ? current.past
-          : [...current.past, current.content].slice(-MAX_UNDO),
+        revision: current.revision + (isRedrawn ? 1 : 0),
+        past: isSameGroup ? current.past : [...current.past, current.content].slice(-MAX_UNDO),
       };
     });
   }, []);

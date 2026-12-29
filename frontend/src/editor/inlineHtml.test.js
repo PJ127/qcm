@@ -21,6 +21,7 @@ test("what the browser adds is left out", () => {
   );
   expect(fromEditable(element)).toBe("<strong>A</strong> <em>B</em> CD");
   expect(fromEditable(edit("<br>"))).toBe("");
+  expect(fromEditable(edit("Un\nDeux\n"))).toBe("Un<br>Deux");
 });
 
 test("an address must lead to the document", () => {
