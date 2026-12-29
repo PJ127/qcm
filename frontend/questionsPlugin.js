@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createQuestionsEditor } from "./questionsEditor.js";
+import { createReviews } from "./reviews.js";
 
 const MODULE_ID = "virtual:questions";
 const RESOLVED_ID = "\0" + MODULE_ID;
@@ -92,11 +94,19 @@ export default function questionsPlugin(directory) {
     },
     configureServer(server) {
       const content = path.dirname(directory);
-      server.watcher.add(content);
+      const editor = createQuestionsEditor(directory);
+      const reviewsDirectory = path.join(content, "..", ".reviews");
+      server.middlewares.use("/__editor", editor.handle);
+      server.middlewares.use("/__reviews", createReviews(reviewsDirectory).handle);
+      server.watcher.add([content, reviewsDirectory]);
       server.watcher.on("all", (event, file) => {
+        if (file.startsWith(reviewsDirectory) && file.endsWith(".json")) {
+          server.ws.send({ type: "custom", event: "reviews" });
+        }
         if (!file.startsWith(content)) return;
         const module = server.moduleGraph.getModuleById(RESOLVED_ID);
         if (module) server.moduleGraph.invalidateModule(module);
+        if (editor.hasWritten(file)) return;
         server.ws.send({ type: "full-reload" });
       });
     },

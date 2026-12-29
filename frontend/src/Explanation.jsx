@@ -45,7 +45,7 @@ function Details({ explanation }) {
   );
 }
 
-function Sources({ sources }) {
+export function Sources({ sources }) {
   return (
     <ol className="explanation-sources">
       {sources.map((source) => (

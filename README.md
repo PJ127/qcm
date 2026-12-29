@@ -34,6 +34,38 @@ cd backend && python -m pytest
 
 ## Modifier une question
 
+Avec `npm run dev`, le bouton « Modifier », en haut de la page, permet de corriger
+les textes sur place. Chaque changement est enregistré dans les fichiers de la
+question et remet `"reviewed": false`. « Avant la réponse » et « Après la
+réponse » montrent la page du lecteur. Le site publié ne contient pas cet éditeur. Le
+titre court, les images et le nombre de choix se changent dans les fichiers.
+
+### Faire vérifier un texte par Claude
+
+« Faire vérifier » envoie un texte, avec une question facultative, à une session Claude
+Code ouverte sur le même ordinateur. La réponse s'affiche sous le texte. La demande
+attend si aucune session n'est à l'écoute : il suffit d'en ouvrir une et de lui dire
+« écoute les demandes de vérification du quiz ».
+
+Pour la session, depuis `frontend/` :
+
+- `node scripts/reviews.js listen` tourne en continu et affiche chaque demande sur une
+  ligne, en JSON : `target` dit quel texte est visé, `html` le contient, `comment` est la
+  question, `previous` l'échange précédent ;
+- `node scripts/reviews.js answer <id>` lit la réponse sur l'entrée standard :
+  `{ "verdict", "message", "sources": [{ "label", "href" }], "proposal" }`. Les verdicts
+  possibles sont dans `reviews.js`. `sources` ne cite que des documents ouverts pour
+  cette vérification. `proposal` est facultatif : du HTML comme dans les fichiers, ou la
+  liste des choix ;
+- `node scripts/reviews.js add` ajoute une remarque sans demande :
+  `{ "question", "target", "anchor", "answer" }`, où `anchor` est le début du paragraphe
+  visé, si `target` vaut `block`.
+
+La réponse suit la règle de relecture ci-dessous. Les échanges restent dans
+`frontend/.reviews/`, hors du dépôt.
+
+### Les fichiers d'une question
+
 Chaque dossier de `frontend/content/questions/` contient :
 
 - `question.json` : titre, énoncé, images, choix (un seul `"correct": true`) ;
