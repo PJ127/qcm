@@ -35,6 +35,7 @@ beforeEach(async () => {
     { ...review, id: "r1", answer: { ...answer, proposal: "<p>Vrai 1</p>\n<p>Vrai 2</p>" } },
     { ...review, id: "r2", anchor: "Texte disparu", answer },
     { ...review, id: "r3", target: "text", anchor: "", answer },
+    { ...review, id: "r4", anchor: "Deux", answer: { ...answer, proposal: "<h4>Trois</h4>" } },
   ];
   vi.stubGlobal("fetch", async (url, options) => {
     if (url.startsWith("/__reviews")) {
@@ -64,6 +65,8 @@ const type = (element, text) => {
   element.textContent = text;
   fireEvent.input(element);
 };
+// Without a layout, the toolbar is hidden: it has no accessible name.
+const tool = (name) => screen.queryByText(name, { selector: ".editor-toolbar button" });
 const box = (name) => screen.getByRole("textbox", { name });
 const lastSave = async () => {
   await waitFor(() => expect(saved).not.toHaveLength(0), { timeout: 2000 });
@@ -125,7 +128,7 @@ test("a proposal replaces its paragraph, and can be undone", async () => {
   screen.getByRole("region", { name: "Remarque de Claude : Faux" });
   fireEvent.click(screen.getByRole("tab", { name: /Explication en détails/ }));
   screen.getByText("Ces remarques portent sur un texte supprimé ou réécrit :");
-  fireEvent.click(screen.getByRole("button", { name: "Accepter" }));
+  fireEvent.click(screen.getAllByRole("button", { name: "Accepter" })[0]);
   expect((await lastSave()).explanation).toContain(
     "<h4>Un</h4>\n<p>Vrai 1</p>\n<p>Vrai 2</p>\n<h4>Deux</h4>"
   );
@@ -133,6 +136,38 @@ test("a proposal replaces its paragraph, and can be undone", async () => {
   expect(sent[0]).toEqual(["PATCH", "/__reviews/01-a/r1", { decision: "accepted" }]);
   fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
   expect(screen.getAllByRole("textbox", { name: "Paragraphe" })[1].textContent).toBe("Texte 1");
+});
+
+test("a proposal for a title may be written as a title", async () => {
+  fireEvent.click(await screen.findByRole("tab", { name: /Explication en détails\s*3/ }));
+  fireEvent.click(screen.getAllByRole("button", { name: "Accepter" })[1]);
+  expect((await lastSave()).explanation).toContain("\n<h4>Trois</h4>\n<p>Texte 2</p>");
+});
+
+test("a paragraph can be removed after a quote that the page hides", () => {
+  fireEvent.click(screen.getByRole("tab", { name: /Explication en détails/ }));
+  const paragraphs = () => screen.getAllByRole("textbox", { name: "Paragraphe" });
+  window.getSelection().selectAllChildren(paragraphs()[1]);
+  window.getSelection().collapseToEnd();
+  fireEvent.keyDown(paragraphs()[1], { key: "Enter" });
+  expect(paragraphs()).toHaveLength(3);
+
+  type(paragraphs()[1], "Message");
+  fireEvent.focusIn(paragraphs()[1]);
+  fireEvent.click(tool("Citation"));
+  expect(paragraphs().map(({ textContent }) => textContent)).toEqual(["Début", ""]);
+
+  fireEvent.keyDown(paragraphs()[1], { key: "Backspace" });
+  expect(paragraphs()).toHaveLength(2);
+});
+
+test("an empty paragraph cannot be sent to Claude", () => {
+  fireEvent.click(screen.getByRole("tab", { name: /Explication en détails/ }));
+  const paragraph = screen.getAllByRole("textbox", { name: "Paragraphe" })[1];
+  fireEvent.focusIn(paragraph);
+  expect(tool("Faire vérifier")).not.toBeNull();
+  type(paragraph, "");
+  expect(tool("Faire vérifier")).toBeNull();
 });
 
 test("a text is sent to Claude with a question", async () => {
@@ -150,9 +185,9 @@ test("a text is sent to Claude with a question", async () => {
 });
 
 test("a review follows its paragraph while it is edited", async () => {
-  fireEvent.click(await screen.findByRole("tab", { name: /Explication en détails\s*2/ }));
+  fireEvent.click(await screen.findByRole("tab", { name: /Explication en détails\s*3/ }));
   type(screen.getAllByRole("textbox", { name: "Paragraphe" })[1], "Autre texte");
-  screen.getByRole("button", { name: "Accepter" });
+  expect(screen.getAllByRole("button", { name: "Accepter" })).toHaveLength(2);
   await waitFor(
     () => expect(sent).toEqual([["PATCH", "/__reviews/01-a/r1", { anchor: "Autre texte" }]]),
     { timeout: 2000 }

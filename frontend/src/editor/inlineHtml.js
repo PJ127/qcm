@@ -9,7 +9,6 @@ export const SOURCE_CLASS = "editor-source";
 export function createSource({ href, label }) {
   const source = document.createElement("span");
   source.className = SOURCE_CLASS;
-  source.contentEditable = "false";
   source.setAttribute("contenteditable", "false");
   setSource(source, { href, label });
   return source;

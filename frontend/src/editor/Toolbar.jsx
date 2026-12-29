@@ -57,9 +57,11 @@ function Toolbar({ target, onQuote, onSource, onAsk }) {
           Source
         </button>
       )}
-      <button type="button" className="editor-ask" onClick={onAsk}>
-        Faire vérifier
-      </button>
+      {onAsk && (
+        <button type="button" className="editor-ask" onClick={onAsk}>
+          Faire vérifier
+        </button>
+      )}
     </div>
   );
 }

@@ -71,8 +71,9 @@ function EditableQuestion({
     const { id, atEnd } = focusRef.current;
     const element = pageRef.current.querySelector(`[data-block="${id}"]`);
     focusRef.current = null;
+    if (!element) return; // The page does not show a quote that repeats the takeaway.
     if (atEnd) moveCaretToEnd(element);
-    else element?.focus();
+    else element.focus();
   });
 
   useLayoutEffect(() => {
@@ -227,7 +228,7 @@ function EditableQuestion({
     } else {
       const block = findBlock(review.blockId);
       const section = explanation.sections.find(({ title }) => title === block);
-      if (section) changeTitle(block, proposal, null, true);
+      if (section) changeTitle(block, toBlocks(proposal)[0].inner, null, true);
       else {
         // The first paragraph takes the place of the old one, with its reviews.
         const [first, ...others] = toBlocks(proposal);
@@ -302,10 +303,12 @@ function EditableQuestion({
     },
   }));
 
+  const isShown = (block) => (block.inner === "" || !isBlank(block)) && !isTakeaway(block);
+
   const renderBlocks = (list, name = "block") =>
     list
-      .filter((block) => (block.inner === "" || !isBlank(block)) && !isTakeaway(block))
-      .map((block) => (
+      .filter(isShown)
+      .map((block, _index, shown) => (
         <Fragment key={block.id}>
           <EditableHtml
             key={`${block.tag}-${revision}`}
@@ -317,7 +320,7 @@ function EditableQuestion({
             html={block.inner}
             sources={sources}
             onChange={(inner) => replaceBlock(block.id, [{ ...block, inner }], block.id)}
-            onKeyDown={(event) => handleBlockKey(event, block, list)}
+            onKeyDown={(event) => handleBlockKey(event, block, shown)}
           />
           {name === "block" && (
             <>
@@ -334,6 +337,11 @@ function EditableQuestion({
 
   const targetBlock = target && findBlock(target.dataset.block);
   const canQuote = targetBlock?.tag === "p" || targetBlock?.tag === "blockquote";
+
+  const isBlockTarget = target?.dataset.target === "block";
+  const canAsk = !isBlockTarget || Boolean(targetBlock?.inner);
+  const askAboutTarget = () =>
+    openReviewDialog(target.dataset.target, isBlockTarget ? targetBlock.id : undefined);
 
   const essentialTab = (
     <>
@@ -540,10 +548,7 @@ function EditableQuestion({
           target={target}
           onQuote={canQuote ? () => toggleQuote(targetBlock) : undefined}
           onSource={target.dataset.sources ? () => openSourceDialog(target) : undefined}
-          onAsk={() => {
-            const { target: name, block } = target.dataset;
-            openReviewDialog(name, name === "block" ? block : undefined);
-          }}
+          onAsk={canAsk ? askAboutTarget : undefined}
         />
       )}
       {reviewDialog && (
