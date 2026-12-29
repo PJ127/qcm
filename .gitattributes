@@ -1,0 +1,2 @@
+# The editor and its tests compare the files as they are: no CRLF, on any machine.
+* text=auto eol=lf
